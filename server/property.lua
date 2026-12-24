@@ -43,6 +43,18 @@ local function decodeDecoration(decoration, origin)
     return coords, vec3(rotation.x, rotation.y, rotation.z)
 end
 
+local function isNearInterior(property, origin, coords)
+    local range = sharedConfig.decoratingRange or 50.0
+    for _, options in ipairs({ property.interact_options, property.stash_options }) do
+        for _, option in ipairs(json.decode(options)) do
+            local point = origin + vec3(option.coords.x, option.coords.y, option.coords.z)
+            if #(coords - point) <= range then return true end
+        end
+    end
+
+    return false
+end
+
 function EnterProperty(playerSource, id, isSpawn)
     local property = MySQL.single.await('SELECT * FROM properties WHERE id = ?', {id})
     if not property then return end -- Lua and its stupid need check nil warnings
@@ -583,12 +595,25 @@ RegisterNetEvent('qbx_properties:server:stopRenting', function()
 end)
 
 RegisterNetEvent('qbx_properties:server:addDecoration', function(hash, coords, rotation, objectId)
-    local player = exports.qbx_core:GetPlayer(source)
-    local propertyId = enteredProperty[source]
-    local property = MySQL.single.await('SELECT owner, property_name, coords, interior FROM properties WHERE id = ?', {propertyId})
+    local playerSource = source --[[@as number]]
+    local player = exports.qbx_core:GetPlayer(playerSource)
+    local propertyId = enteredProperty[playerSource]
+    local property = MySQL.single.await('SELECT owner, property_name, coords, interior, interact_options, stash_options FROM properties WHERE id = ?', {propertyId})
     if player.PlayerData.citizenid ~= property.owner then return end
 
-    local offset = coords - getInteriorOrigin(property)
+    local origin = getInteriorOrigin(property)
+    local decoration = objectId and MySQL.single.await('SELECT model, coords, rotation FROM properties_decorations WHERE id = ? AND property_id = ?', {objectId, propertyId})
+    if objectId and not decoration then return end
+
+    if not isNearInterior(property, origin, coords) then
+        exports.qbx_core:Notify(playerSource, locale('notify.furniture_outside'), 'error')
+        if decoration then
+            TriggerClientEvent('qbx_properties:client:addDecoration', playerSource, objectId, decoration.model, decodeDecoration(decoration, origin))
+        end
+        return
+    end
+
+    local offset = coords - origin
     local savedCoords = json.encode({ x = offset.x, y = offset.y, z = offset.z, offset = true })
 
     if objectId then

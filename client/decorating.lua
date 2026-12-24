@@ -1,5 +1,6 @@
 IsDecorating = false
 local config = require 'config.client'
+local sharedConfig = require 'config.shared'
 local camera
 local previewObject
 local cursorMode = false
@@ -10,6 +11,102 @@ local SetCamRot = SetCamRot
 local GetCamCoord = GetCamCoord
 local GetCamRot = GetCamRot
 local GetHashKey = GetHashKey
+local furnitureMargin = vec3(0.5, 0.5, 0.5)
+local area
+
+---@param toWorld fun(x: number, y: number, z: number): vector3
+---@param min vector3
+---@param max vector3
+local function createArea(toWorld, min, max)
+    local origin = toWorld(0.0, 0.0, 0.0)
+    return {
+        origin = origin,
+        right = toWorld(1.0, 0.0, 0.0) - origin,
+        forward = toWorld(0.0, 1.0, 0.0) - origin,
+        up = toWorld(0.0, 0.0, 1.0) - origin,
+        min = min,
+        max = max
+    }
+end
+
+local function getOffset(box, coords)
+    local offset = coords - box.origin
+    return vec3(
+        offset.x * box.right.x + offset.y * box.right.y + offset.z * box.right.z,
+        offset.x * box.forward.x + offset.y * box.forward.y + offset.z * box.forward.z,
+        offset.x * box.up.x + offset.y * box.up.y + offset.z * box.up.z
+    )
+end
+
+local function clampOffset(offset, min, max)
+    return vec3(
+        math.min(math.max(offset.x, min.x), max.x),
+        math.min(math.max(offset.y, min.y), max.y),
+        math.min(math.max(offset.z, min.z), max.z)
+    )
+end
+
+local function keepInside(coords, min, max)
+    local offset = getOffset(area, coords)
+    local clamped = clampOffset(offset, min, max)
+    if clamped == offset then return coords end
+
+    -- Moves only along the blocked axes, rebuilding the whole position makes the camera drift along walls
+    local move = clamped - offset
+    return coords + area.right * move.x + area.forward * move.y + area.up * move.z
+end
+
+local function keepFurnitureInside(coords)
+    return keepInside(coords, area.min - furnitureMargin, area.max + furnitureMargin)
+end
+
+local function getInteriorArea(shell)
+    if shell and DoesEntityExist(shell) then
+        local min, max = GetModelDimensions(GetEntityModel(shell))
+        return createArea(function(x, y, z) return GetOffsetFromEntityInWorldCoords(shell, x, y, z) end, min, max)
+    end
+
+    local interior = GetInteriorFromEntity(cache.ped)
+    if interior == 0 then return end
+
+    -- Room 0 spans the whole interior, the other rooms are relative to their own position
+    local success, minX, minY, minZ, maxX, maxY, maxZ = pcall(GetInteriorRoomExtents, interior, 0)
+    if not success then return end
+    return createArea(function(x, y, z) return GetOffsetFromInteriorInWorldCoords(interior, x, y, z) end, vec3(minX, minY, minZ), vec3(maxX, maxY, maxZ))
+end
+
+---@param shell? integer
+---@param interactions { coords: vector3 }[]
+local function setArea(shell, interactions)
+    area = getInteriorArea(shell)
+
+    if area then
+        for i = 1, #interactions do
+            local offset = getOffset(area, interactions[i].coords)
+            if clampOffset(offset, area.min - furnitureMargin, area.max + furnitureMargin) ~= offset then
+                area = nil
+                break
+            end
+        end
+    end
+
+    if not area then
+        local playerCoords = GetEntityCoords(cache.ped)
+        local range = sharedConfig.decoratingRange or 50.0
+        area = createArea(function(x, y, z) return playerCoords + vec3(x, y, z) end, vec3(-range, -range, -range), vec3(range, range, range))
+    end
+
+    -- Furniture that already stands outside has to stay within reach
+    area.cameraMin, area.cameraMax = area.min, area.max
+    for _, object in pairs(DecorationObjects) do
+        if DoesEntityExist(object) then
+            local offset = getOffset(area, GetEntityCoords(object))
+            local min, max = area.cameraMin, area.cameraMax
+            area.cameraMin = vec3(math.min(min.x, offset.x), math.min(min.y, offset.y), math.min(min.z, offset.z))
+            area.cameraMax = vec3(math.max(max.x, offset.x), math.max(max.y, offset.y), math.max(max.z, offset.z))
+        end
+    end
+end
 
 local function freeCam()
     local cameraPosition = GetGameplayCamCoord()
@@ -52,6 +149,7 @@ local function freeCam()
             if IsDisabledControlPressed(0, 203) then
                 cameraPosition = cameraPosition + vector3(0, 0, multiplier)
             end
+            cameraPosition = keepInside(cameraPosition, area.cameraMin, area.cameraMax)
             cameraRotation = cameraRotation - vector3(GetDisabledControlNormal(0, 272) * 5, 0, GetDisabledControlNormal(0, 270) * 5)
             SetCamCoord(camera, cameraPosition.x, cameraPosition.y, cameraPosition.z)
             SetCamRot(camera, math.min(math.max(cameraRotation.x, -89), 89), cameraRotation.y, cameraRotation.z, 2)
@@ -90,8 +188,11 @@ local function applyEntityMatrix(entity, view)
     )
 end
 
-function ToggleDecorating()
+---@param shell? integer shell object of the property, if it has one
+---@param interactions? { coords: vector3 }[] interaction points of the property
+function ToggleDecorating(shell, interactions)
     IsDecorating = not IsDecorating
+    if IsDecorating then setArea(shell, interactions or {}) end
     freeCam()
     showText()
     local last, lastMatrix
@@ -193,6 +294,10 @@ function ToggleDecorating()
             local matrixBuffer = makeEntityMatrix(previewObject)
             local changed = Citizen.InvokeNative(0xEB2EDCA2, matrixBuffer:Buffer(), 'Editor1', Citizen.ReturnResultAnyway())
             if changed then
+                local coords = vec3(matrixBuffer:GetFloat32(48), matrixBuffer:GetFloat32(52), matrixBuffer:GetFloat32(56))
+                -- Furniture that already stands outside can still be turned in place
+                if coords ~= GetEntityCoords(previewObject) then coords = keepFurnitureInside(coords) end
+                matrixBuffer:SetFloat32(48, coords.x):SetFloat32(52, coords.y):SetFloat32(56, coords.z)
                 applyEntityMatrix(previewObject, matrixBuffer)
             end
         end
@@ -230,6 +335,7 @@ for k, v in pairs(config.furniture) do
                 local camCoords = GetCamCoord(camera)
                 local camRotation = GetCamRot(camera, 2)
                 local forwardCoords = camCoords + vector3(-math.sin(math.rad(camRotation.z)), math.cos(math.rad(camRotation.z)), math.sin(math.rad(camRotation.x)) * 1.2) * 2
+                forwardCoords = keepFurnitureInside(forwardCoords)
                 previewObject = CreateObjectNoOffset(modelHash, forwardCoords.x, forwardCoords.y, forwardCoords.z, false, false, false)
                 SetModelAsNoLongerNeeded(modelHash)
                 FreezeEntityPosition(previewObject, true)

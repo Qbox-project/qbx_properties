@@ -4,7 +4,8 @@
         "someone_at_door": "Iemand is aan de deur!",
         "keyholder": " is teogevoegd als sleutelhouder.",
         "added_as_keyholder": "Je bent toegevoegd als sleutelhouder.",
-        "removed_as_keyholder": " is verwijderd als sleutelhouder."
+        "removed_as_keyholder": " is verwijderd als sleutelhouder.",
+        "furniture_outside": "Je kunt geen meubels buiten de woning plaatsen."
     },
     "alert": {
         "give_keys": "Geef sleutels aan deze persoon?",
