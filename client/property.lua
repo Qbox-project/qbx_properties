@@ -9,17 +9,53 @@ local interactions
 local isConcealing = false
 local concealWhitelist = {}
 local blips = {}
+local blipRequest = 0
 
-local function createBlip(apartmentCoords, label)
-	local blip = AddBlipForCoord(apartmentCoords.x, apartmentCoords.y, apartmentCoords.z)
-	SetBlipSprite(blip, 40)
+local function createBlip(coords, label, sprite, colour)
+	local blip = AddBlipForCoord(coords.x, coords.y, coords.z)
+	SetBlipSprite(blip, sprite)
 	SetBlipAsShortRange(blip, true)
 	SetBlipScale(blip, 0.8)
-	SetBlipColour(blip, 2)
+	SetBlipColour(blip, colour)
 	BeginTextCommandSetBlipName('STRING')
 	AddTextComponentString(label)
 	EndTextCommandSetBlipName(blip)
 	return blip
+end
+
+---@param ownedProperties { property_name: string, coords: vector3 }[]
+local function drawBlips(ownedProperties)
+    for i = 1, #blips do RemoveBlip(blips[i]) end
+    blips = {}
+
+    local usedCoords = {}
+    local function addBlip(coords, label, sprite, colour)
+        for i = 1, #usedCoords do
+            if #(usedCoords[i] - coords) < 1.0 then return end
+        end
+        usedCoords[#usedCoords + 1] = coords
+        blips[#blips + 1] = createBlip(coords, label, sprite, colour)
+    end
+
+    for i = 1, #ownedProperties do
+        addBlip(ownedProperties[i].coords, ownedProperties[i].property_name, clientConfig.ownedBlip.sprite, clientConfig.ownedBlip.colour)
+    end
+
+    for i = 1, #sharedConfig.apartmentOptions do
+        local enter = sharedConfig.apartmentOptions[i].enter
+        addBlip(vec3(enter.x, enter.y, enter.z), sharedConfig.apartmentOptions[i].label, 40, 2)
+    end
+end
+
+local function refreshOwnedBlips()
+    if not clientConfig.ownedBlip then return end
+
+    blipRequest += 1
+    local request = blipRequest
+    local ownedProperties = lib.callback.await('qbx_properties:callback:requestOwnedProperties')
+    if not ownedProperties or request ~= blipRequest then return end
+
+    drawBlips(ownedProperties)
 end
 
 local function prepareKeyMenu()
@@ -417,13 +453,8 @@ function PreparePropertyMenu(propertyCoords)
 end
 
 CreateThread(function()
-    for i = 1, #sharedConfig.apartmentOptions do
-        local data = sharedConfig.apartmentOptions[i]
-
-        if not blips[data.enter] then
-            blips[data.enter] = createBlip(data.enter, data.label)
-        end
-    end
+    drawBlips({})
+    if LocalPlayer.state.isLoggedIn then CreateThread(refreshOwnedBlips) end
 
     properties = lib.callback.await('qbx_properties:callback:loadProperties')
     while true do
@@ -440,6 +471,15 @@ CreateThread(function()
         end
         Wait(sleep)
     end
+end)
+
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', refreshOwnedBlips)
+
+RegisterNetEvent('qbx_properties:client:refreshOwnedProperties', refreshOwnedBlips)
+
+RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
+    blipRequest += 1
+    drawBlips({})
 end)
 
 RegisterNetEvent('qbx_properties:client:concealPlayers', function(playerIds)
