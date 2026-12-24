@@ -4,7 +4,8 @@
     "someone_at_door": "Kapında biri var!",
     "keyholder": " anahtar sahibi olarak eklendi.",
     "added_as_keyholder": "Anahtar sahibi olarak eklendin.",
-    "removed_as_keyholder": " anahtar sahibi listesinden çıkarıldı."
+    "removed_as_keyholder": " anahtar sahibi listesinden çıkarıldı.",
+    "furniture_outside": "Mülkün dışına mobilya yerleştiremezsin."
   },
   "alert": {
     "give_keys": "Bu kişiye anahtar vermek istiyor musun?",

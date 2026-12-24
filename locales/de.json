@@ -4,7 +4,8 @@
         "someone_at_door": "Jemand ist an deiner Tür!",
         "keyholder": " wurde als Schlüsselinhaber hinzugefügt.",
         "added_as_keyholder": "Du wurdest als Schlüsselinhaber hinzugefügt.",
-        "removed_as_keyholder": " wurde als Schlüsselinhaber entfernt."
+        "removed_as_keyholder": " wurde als Schlüsselinhaber entfernt.",
+        "furniture_outside": "Du kannst keine Möbel außerhalb des Objekts platzieren."
     },
     "alert": {
         "give_keys": "Schlüssel an diese Person übergeben?",

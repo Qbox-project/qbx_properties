@@ -4,7 +4,8 @@
         "someone_at_door": "Alguém está à tua porta!",
         "keyholder": " foste adicionado como portador de chave.",
         "added_as_keyholder": "Foste adicionado como portador de chave.",
-        "removed_as_keyholder": " foste removido como portador de chave."
+        "removed_as_keyholder": " foste removido como portador de chave.",
+        "furniture_outside": "Não podes colocar móveis fora da propriedade."
     },
     "alert": {
         "give_keys": "Dar chaves a esta pessoa?",

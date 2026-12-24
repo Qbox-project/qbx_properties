@@ -4,7 +4,8 @@
         "someone_at_door": "Der er nogen ved din dør!",
         "keyholder": " er blevet tilføjet som nøgleholder.",
         "added_as_keyholder": "Du er blevet tilføjet som nøgleholder.",
-        "removed_as_keyholder": " er blevet fjernet som nøgleholder."
+        "removed_as_keyholder": " er blevet fjernet som nøgleholder.",
+        "furniture_outside": "Du kan ikke placere møbler uden for ejendommen."
     },
     "alert": {
         "give_keys": "Giv nøgler til denne person?",

@@ -4,7 +4,8 @@
         "someone_at_door": "Ktoś jest przy drzwiach!",
         "keyholder": " zostało dodane jako osoba z dostępem.",
         "added_as_keyholder": "Zostano dodanym jako osoba z dostępem.",
-        "removed_as_keyholder": " zostało usunięte jako osoba z dostępem."
+        "removed_as_keyholder": " zostało usunięte jako osoba z dostępem.",
+        "furniture_outside": "Nie możesz umieszczać mebli poza nieruchomością."
     },
     "alert": {
         "give_keys": "Przekazać dostęp tej osobie?",

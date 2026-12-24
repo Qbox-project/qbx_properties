@@ -1,5 +1,6 @@
 return {
     shellUndergroundOffset = 50.0,
+    decoratingRange = 50.0, -- Furniture further away than this from every interaction point of a property is refused, raise it for very large interiors
 
     apartmentOptions = {
         {

@@ -141,7 +141,7 @@ local function prepareManageMenu()
             title = locale('menu.start_decorating'),
             icon = 'shrimp',
             onSelect = function()
-                ToggleDecorating()
+                ToggleDecorating(interiorShell, interactions)
             end
         }
     }

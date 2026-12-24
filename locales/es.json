@@ -4,7 +4,8 @@
         "someone_at_door": "¡Alguien está en tu puerta!",
         "keyholder": " ha sido agregado como titular de llaves.",
         "added_as_keyholder": "Has sido agregado como titular de llaves.",
-        "removed_as_keyholder": " ha sido removido como titular de llaves."
+        "removed_as_keyholder": " ha sido removido como titular de llaves.",
+        "furniture_outside": "No puedes colocar muebles fuera de la propiedad."
     },
     "alert": {
         "give_keys": "¿Dar llaves a esta persona?",

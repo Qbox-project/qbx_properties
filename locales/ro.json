@@ -4,7 +4,8 @@
         "someone_at_door": "Cineva este la ușa ta!",
         "keyholder": " a fost adăugat ca deținător de chei.",
         "added_as_keyholder": "Ai fost adăugat ca deținător de chei.",
-        "removed_as_keyholder": " a fost eliminat ca deținător de chei."
+        "removed_as_keyholder": " a fost eliminat ca deținător de chei.",
+        "furniture_outside": "Nu poți plasa mobilă în afara proprietății."
     },
     "alert": {
         "give_keys": "Dorești să dai cheile acestei persoane?",
