@@ -59,6 +59,7 @@ RegisterNetEvent('qbx_properties:server:apartmentSelect', function(apartmentInde
     })
 
     TriggerClientEvent('qbx_properties:client:addProperty', -1, sharedConfig.apartmentOptions[apartmentIndex].enter)
+    TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
     EnterProperty(playerSource, id, true)
 
     local spawnCoord = sharedConfig.interiors[interior].firstspawn

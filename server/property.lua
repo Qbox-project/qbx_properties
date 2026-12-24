@@ -146,6 +146,19 @@ lib.callback.register('qbx_properties:callback:loadProperties', function()
     return properties
 end)
 
+lib.callback.register('qbx_properties:callback:requestOwnedProperties', function(source)
+    local player = exports.qbx_core:GetPlayer(source)
+    if not player then return {} end
+
+    local properties = MySQL.query.await('SELECT property_name, coords FROM properties WHERE owner = ? ORDER BY id', {player.PlayerData.citizenid})
+    for i = 1, #properties do
+        local coords = json.decode(properties[i].coords)
+        properties[i].coords = vec3(coords.x, coords.y, coords.z)
+    end
+
+    return properties
+end)
+
 lib.callback.register('qbx_properties:callback:requestProperties', function(_, propertyCoords)
     return MySQL.query.await('SELECT property_name, owner, id, price, rent_interval, keyholders FROM properties WHERE coords = ?', {json.encode(propertyCoords)})
 end)
@@ -421,9 +434,11 @@ end
 
 local function startRentThread(propertyId)
     CreateThread(function()
+        local tenant
         while true do
             local property = MySQL.single.await('SELECT owner, price, rent_interval, property_name FROM properties WHERE id = ?', {propertyId})
             if not property or not property.owner then break end
+            tenant = property.owner
 
             local player = exports.qbx_core:GetPlayerByCitizenId(property.owner) or exports.qbx_core:GetOfflinePlayer(property.owner)
             if not player then print(string.format('%s does not exist anymore, consider checking property id %s', property.owner, propertyId)) break end
@@ -442,7 +457,9 @@ local function startRentThread(propertyId)
             Wait(property.rent_interval * 3600000)
         end
 
-        MySQL.update('UPDATE properties SET owner = ? WHERE id = ?', {nil, propertyId})
+        MySQL.update.await('UPDATE properties SET owner = ? WHERE id = ?', {nil, propertyId})
+        local player = tenant and exports.qbx_core:GetPlayerByCitizenId(tenant)
+        if player then TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', player.PlayerData.source) end
     end)
 end
 
@@ -466,7 +483,8 @@ RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
     end
 
     exports.qbx_core:Notify(playerSource, string.format('Successfully started renting %s', property.property_name), 'success')
-    MySQL.update('UPDATE properties SET owner = ? WHERE id = ?', {player.PlayerData.citizenid, propertyId})
+    MySQL.update.await('UPDATE properties SET owner = ? WHERE id = ?', {player.PlayerData.citizenid, propertyId})
+    TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
     startRentThread()
 
     logger.log({
@@ -495,7 +513,8 @@ RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)
         registerGarage(property.property_name, player.PlayerData.citizenid, json.decode(property.keyholders), json.decode(property.garage))
     end
 
-    MySQL.update('UPDATE properties SET owner = ? WHERE id = ?', {player.PlayerData.citizenid, propertyId})
+    MySQL.update.await('UPDATE properties SET owner = ? WHERE id = ?', {player.PlayerData.citizenid, propertyId})
+    TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
     exports.qbx_core:Notify(playerSource, string.format('Successfully purchased %s for $%s', property.property_name, property.price))
 
     logger.log({
@@ -531,6 +550,7 @@ RegisterNetEvent('qbx_properties:server:stopRenting', function()
 
     exports.qbx_core:Notify(player.PlayerData.source, string.format('You stopped your rental contract for %s', property.property_name), 'success')
     MySQL.update.await('UPDATE properties SET owner = ?, keyholders = JSON_OBJECT() WHERE id = ?', {nil, propertyId})
+    TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', player.PlayerData.source)
     for _ = 1, #insideProperty[propertyId] do
         exitProperty(insideProperty[propertyId][1])
     end
