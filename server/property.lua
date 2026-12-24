@@ -551,7 +551,7 @@ RegisterNetEvent('qbx_properties:server:addDecoration', function(hash, coords, r
 
     if objectId then
         lib.triggerClientEvent('qbx_properties:client:removeDecoration', insideProperty[propertyId], objectId)
-        MySQL.update.await('UPDATE properties_decorations SET coords = ?, rotation = ? WHERE id = ?', { json.encode(coords), json.encode(rotation), objectId })
+        MySQL.update.await('UPDATE properties_decorations SET coords = ?, rotation = ? WHERE id = ? AND property_id = ?', { json.encode(coords), json.encode(rotation), objectId, propertyId })
         lib.triggerClientEvent('qbx_properties:client:addDecoration', insideProperty[propertyId], objectId, hash, coords, rotation)
     else
         local id = MySQL.insert.await('INSERT INTO `properties_decorations` (property_id, model, coords, rotation) VALUES (?, ?, ?, ?)', {propertyId, hash, json.encode(coords), json.encode(rotation)})
@@ -572,7 +572,7 @@ RegisterNetEvent('qbx_properties:server:removeDecoration', function(objectId)
     local property = MySQL.single.await('SELECT owner FROM properties WHERE id = ?', {propertyId})
     if player.PlayerData.citizenid ~= property.owner then return end
 
-    MySQL.query.await('DELETE FROM properties_decorations WHERE id = ?', {objectId})
+    MySQL.query.await('DELETE FROM properties_decorations WHERE id = ? AND property_id = ?', {objectId, propertyId})
     lib.triggerClientEvent('qbx_properties:client:removeDecoration', insideProperty[propertyId], objectId)
 
     logger.log({
