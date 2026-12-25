@@ -822,9 +822,18 @@ local function takeRent(property)
     end
 
     if player.Offline then
-        player.PlayerData.money.bank = player.PlayerData.money.bank - property.price
-        if player.PlayerData.money.bank < 0 then return false end
-        if exports.qbx_core:SaveOffline(player.PlayerData) == false then error('the payment could not be saved', 0) end
+        if player.PlayerData.money.bank - property.price < 0 then return false end
+
+        -- RemoveMoney does not save offline players before qbx_core 1.24.0
+        if not lib.checkDependency('qbx_core', '1.24.0') then
+            player.PlayerData.money.bank = player.PlayerData.money.bank - property.price
+            exports.qbx_core:SaveOffline(player.PlayerData)
+            return true
+        end
+
+        if not exports.qbx_core:RemoveMoney(property.owner, 'bank', property.price, string.format('Rent for %s', property.property_name)) then
+            error('the payment was refused or could not be saved', 0)
+        end
         return true
     end
 
