@@ -7,7 +7,8 @@
         "removed_as_keyholder": " がキーホルダーから削除されました。",
         "furniture_outside": "物件の外に家具を置くことはできません。",
         "property_taken": "この物件はもう利用できません。",
-        "rent_paid": "家賃 $%s を支払いました（%s）。次の家賃は %s 時間後です。"
+        "rent_paid": "家賃 $%s を支払いました（%s）。次の家賃は %s 時間後です。",
+        "invalid_price": "価格または家賃間隔が正しくありません。"
     },
     "alert": {
         "give_keys": "この人物に鍵を渡しますか？",

@@ -7,7 +7,8 @@
         "removed_as_keyholder": " er blevet fjernet som nøgleholder.",
         "furniture_outside": "Du kan ikke placere møbler uden for ejendommen.",
         "property_taken": "Denne ejendom er ikke længere ledig.",
-        "rent_paid": "Du betalte $%s i leje for %s. Næste leje forfalder om %s time(r)."
+        "rent_paid": "Du betalte $%s i leje for %s. Næste leje forfalder om %s time(r).",
+        "invalid_price": "Prisen eller lejeintervallet er ikke gyldigt."
     },
     "alert": {
         "give_keys": "Giv nøgler til denne person?",

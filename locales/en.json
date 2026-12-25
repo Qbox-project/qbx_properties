@@ -7,7 +7,8 @@
         "removed_as_keyholder": " has been removed as a keyholder.",
         "furniture_outside": "You can't place furniture outside of the property.",
         "property_taken": "This property is no longer available.",
-        "rent_paid": "You paid $%s rent for %s. The next rent is due in %s hour(s)."
+        "rent_paid": "You paid $%s rent for %s. The next rent is due in %s hour(s).",
+        "invalid_price": "The price or the rent interval is not valid."
     },
     "alert": {
         "give_keys": "Give keys to this person?",

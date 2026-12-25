@@ -7,7 +7,8 @@
     "removed_as_keyholder": " anahtar sahibi listesinden çıkarıldı.",
     "furniture_outside": "Mülkün dışına mobilya yerleştiremezsin.",
     "property_taken": "Bu mülk artık müsait değil.",
-    "rent_paid": "$%s kira ödedin: %s. Sonraki kira %s saat sonra alınacak."
+    "rent_paid": "$%s kira ödedin: %s. Sonraki kira %s saat sonra alınacak.",
+    "invalid_price": "Fiyat veya kira aralığı geçersiz."
   },
   "alert": {
     "give_keys": "Bu kişiye anahtar vermek istiyor musun?",

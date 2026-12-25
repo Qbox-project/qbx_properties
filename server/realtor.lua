@@ -11,6 +11,13 @@ lib.addCommand('createproperty', {
     TriggerClientEvent('qbx_properties:client:createProperty', source)
 end)
 
+---@param value any
+---@return number? amount nil if it is below 1 or too large for the database
+local function toAmount(value)
+    local amount = tonumber(value)
+    return amount and amount >= 1 and amount <= 2147483647 and amount or nil
+end
+
 RegisterNetEvent('qbx_properties:server:createProperty', function(interiorIndex, data, propertyCoords, garageCoords)
     local playerSource = source --[[@as number]]
     local player = exports.qbx_core:GetPlayer(playerSource)
@@ -19,6 +26,13 @@ RegisterNetEvent('qbx_properties:server:createProperty', function(interiorIndex,
     if player.PlayerData.job.name ~= 'realestate' then return end
     if not garageCoords and #(playerCoords - propertyCoords) > 5.0 then return end
     if garageCoords and #(playerCoords - garageCoords.xyz) > 5.0 then return end
+
+    local price, rentInterval = toAmount(data[2]), toAmount(data[3])
+    local isRental = data[3] ~= nil and data[3] ~= '' -- A number field that was filled and cleared again sends an empty string
+    if not price or isRental and not rentInterval then
+        exports.qbx_core:Notify(playerSource, locale('notify.invalid_price'), 'error')
+        return
+    end
 
     local interactData = {
         {
@@ -50,11 +64,11 @@ RegisterNetEvent('qbx_properties:server:createProperty', function(interiorIndex,
     MySQL.insert('INSERT INTO `properties` (`coords`, `property_name`, `price`, `interior`, `interact_options`, `stash_options`, `rent_interval`, `garage`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', {
         json.encode(propertyCoords),
         propertyName,
-        data[2],
+        price,
         interiorIndex,
         json.encode(interactData),
         json.encode(stashData),
-        data[3],
+        rentInterval,
         garageCoords and json.encode(garageCoords) or nil,
     })
     TriggerClientEvent('qbx_properties:client:addProperty', -1, propertyCoords)

@@ -7,7 +7,8 @@
         "removed_as_keyholder": " ha sido removido como titular de llaves.",
         "furniture_outside": "No puedes colocar muebles fuera de la propiedad.",
         "property_taken": "Esta propiedad ya no está disponible.",
-        "rent_paid": "Pagaste $%s de alquiler por %s. El próximo pago vence en %s hora(s)."
+        "rent_paid": "Pagaste $%s de alquiler por %s. El próximo pago vence en %s hora(s).",
+        "invalid_price": "El precio o el intervalo de alquiler no es válido."
     },
     "alert": {
         "give_keys": "¿Dar llaves a esta persona?",

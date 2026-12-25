@@ -7,7 +7,8 @@
         "removed_as_keyholder": " is verwijderd als sleutelhouder.",
         "furniture_outside": "Je kunt geen meubels buiten de woning plaatsen.",
         "property_taken": "Dit vastgoed is niet meer beschikbaar.",
-        "rent_paid": "Je hebt $%s huur betaald voor %s. De volgende huur wordt over %s uur afgeschreven."
+        "rent_paid": "Je hebt $%s huur betaald voor %s. De volgende huur wordt over %s uur afgeschreven.",
+        "invalid_price": "De prijs of het huurinterval is ongeldig."
     },
     "alert": {
         "give_keys": "Geef sleutels aan deze persoon?",
