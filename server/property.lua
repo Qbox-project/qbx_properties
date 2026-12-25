@@ -7,6 +7,7 @@ local insideProperty = {}
 local citizenid = {}
 local ring = {}
 local spawnedAt = {} ---@type table<integer, integer> nil until a spawn point is chosen, 0 once it was a property
+local furniture ---@type table<string, { object: string, label: string }[]>? loaded when it is needed
 local hasRentDue ---@type boolean? nil until the start has checked the column
 local misplacedExit = vec3(-1452.25, -522.89, 56.93) -- Saved for Richard Majestic until 2025-09-07, stands in Del Perro Heights
 
@@ -50,10 +51,24 @@ local function toVector(value)
     return #vector < 100000.0 and vector or nil
 end
 
+---@return table<string, { object: string, label: string }[]>
+local function loadFurniture()
+    local success, clientConfig = pcall(require, 'config.client')
+    if success then return clientConfig.furniture end
+
+    -- The config may call natives that only exist on the client
+    return lib.load('config.client', setmetatable({}, {
+        __index = function(_, name) return _G[name] or function() end end
+    })).furniture
+end
+
 ---@param model any
 ---@return boolean
 local function isFurniture(model)
-    for _, category in pairs(require 'config.client'.furniture) do
+    if type(model) ~= 'string' then return false end
+
+    furniture = furniture or loadFurniture()
+    for _, category in pairs(furniture) do
         for i = 1, #category do
             if category[i].object == model then return true end
         end
