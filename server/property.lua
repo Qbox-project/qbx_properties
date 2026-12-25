@@ -382,7 +382,7 @@ end
 
 ---@param playerSource integer
 ---@param player table
----@param propertyId integer
+---@param propertyId? integer
 local function refuseEntry(playerSource, player, propertyId)
     if enteredProperty[playerSource] then return end
 
@@ -390,7 +390,7 @@ local function refuseEntry(playerSource, player, propertyId)
     exports.qbx_core:Notify(playerSource, locale('notify.no_access'), 'error')
 
     -- Players who logged off inside would stay where the spawn selection keeps them
-    if player.PlayerData.metadata.currentPropertyId ~= propertyId then return end
+    if not propertyId or player.PlayerData.metadata.currentPropertyId ~= propertyId then return end
     local property = MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId})
     if not property then return end
 
@@ -411,9 +411,9 @@ end
 RegisterNetEvent('qbx_properties:server:enterProperty', function(data)
     local playerSource = source --[[@as number]]
     local player = exports.qbx_core:GetPlayer(playerSource)
-    local propertyId = data.id
-    local isSpawn = data.isSpawn and useSpawn(playerSource)
-    if not hasAccess(player.PlayerData.citizenid, propertyId) then
+    local propertyId = math.tointeger(data.id)
+    local isSpawn = propertyId and data.isSpawn and useSpawn(playerSource)
+    if not propertyId or not hasAccess(player.PlayerData.citizenid, propertyId) then
         refuseEntry(playerSource, player, propertyId)
         return
     end
@@ -451,7 +451,9 @@ end)
 
 RegisterNetEvent('qbx_properties:server:ringProperty', function(data)
     local playerSource = source --[[@as number]]
-    local propertyId = data.id
+    local propertyId = math.tointeger(data.id)
+    if not propertyId then return end
+
     local property = MySQL.single.await('SELECT owner FROM properties WHERE id = ?', {propertyId})
     local owner = exports.qbx_core:GetPlayerByCitizenId(property.owner)
 
@@ -720,9 +722,12 @@ local function registerGarages()
 end
 
 ---@param playerSource integer
----@param propertyId integer
+---@param propertyId any
 ---@return table? property
 local function getPropertyAtDoor(playerSource, propertyId)
+    propertyId = math.tointeger(propertyId)
+    if not propertyId then return end
+
     local property = MySQL.single.await('SELECT id, price, property_name, coords, rent_interval, garage FROM properties WHERE id = ?', {propertyId})
     if not property then return end
 
@@ -1059,6 +1064,8 @@ RegisterNetEvent('qbx_properties:server:stopRenting', function()
 end)
 
 RegisterNetEvent('qbx_properties:server:addDecoration', function(model, coords, rotation, objectId)
+    if objectId and math.type(objectId) ~= 'integer' then return end
+
     local playerSource = source --[[@as number]]
     local player = exports.qbx_core:GetPlayer(playerSource)
     local propertyId = enteredProperty[playerSource]
@@ -1105,6 +1112,8 @@ RegisterNetEvent('qbx_properties:server:addDecoration', function(model, coords, 
 end)
 
 RegisterNetEvent('qbx_properties:server:removeDecoration', function(objectId)
+    if math.type(objectId) ~= 'integer' then return end
+
     local player = exports.qbx_core:GetPlayer(source)
     local propertyId = enteredProperty[source]
     local property = MySQL.single.await('SELECT owner FROM properties WHERE id = ?', {propertyId})
