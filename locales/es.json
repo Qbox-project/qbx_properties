@@ -62,7 +62,7 @@
         "gizmo_local": "Alinea el gizmo con el objeto"
     },
     "drawtext": {
-        "stash": "[E] - Stash",
+        "stash": "[E] - Almacén",
         "exit": "[E] - Salir | [G] - Gestionar",
         "clothing": "[E] - Ropa | [G] - Atuendos",
         "logout": "[E] - Cerrar Sesión",

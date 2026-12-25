@@ -62,10 +62,10 @@
         "gizmo_local": "Lijnt de gizmo uit met het object"
     },
     "drawtext": {
-        "stash": "[E] - Stash",
+        "stash": "[E] - Opslag",
         "exit": "[E] - Verlaat | [G] - Beheer",
         "clothing": "[E] - Kleding | [G] - Outfits",
-        "logout": "[E] - Logout",
+        "logout": "[E] - Uitloggen",
         "view_property": "[E] - Bekijk Vastgoed"
     },
     "logs": {
