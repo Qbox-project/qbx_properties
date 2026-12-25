@@ -3,7 +3,6 @@ local clientConfig = require 'config.client'
 local interiorShell
 DecorationObjects = {}
 local properties = {}
-local insideProperty = false
 local isPropertyRental = false
 local interactions
 local isConcealing = false
@@ -253,8 +252,9 @@ local function checkInteractions()
             end
         end,
     }
+    local visit = exitCount
     CreateThread(function()
-        while insideProperty do
+        while visit == exitCount do
             local sleep = 800
             local playerCoords = GetEntityCoords(cache.ped)
             for i = 1, #interactions do
@@ -271,8 +271,9 @@ end
 local function hideExterior(name)
     local models = clientConfig.exteriorHashs[name]
     if not models then return end
+    local visit = exitCount
     CreateThread(function()
-        while insideProperty do
+        while visit == exitCount do
             for i = 1, #models, 1 do
                 EnableExteriorCullModelThisFrame(models[i])
             end
@@ -284,7 +285,6 @@ end
 RegisterNetEvent('qbx_properties:client:updateInteractions', function(interactionsData, interiorString, isRental)
     DoScreenFadeIn(1000)
     interactions = interactionsData
-    insideProperty = true
     isPropertyRental = isRental
     checkInteractions()
     hideExterior(interiorString)
@@ -338,7 +338,6 @@ end)
 RegisterNetEvent('qbx_properties:client:unloadProperty', function()
     DoScreenFadeIn(1000)
     exitCount += 1
-    insideProperty = false
     if DoesEntityExist(interiorShell) then DeleteEntity(interiorShell) end
     for _, v in pairs(DecorationObjects) do
         if DoesEntityExist(v) then DeleteEntity(v) end

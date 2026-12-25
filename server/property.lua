@@ -4,12 +4,14 @@ local logger = require '@qbx_core.modules.logger'
 
 local enteredProperty = {}
 local insideProperty = {}
+local visits = {} ---@type table<integer, { coords: vector3, isFar?: boolean }?> where players were put on entering, isFar stays nil until they arrive
 local citizenid = {}
 local ring = {}
 local spawnedAt = {} ---@type table<integer, integer> nil until a spawn point is chosen, 0 once it was a property
 local furniture ---@type table<string, { object: string, label: string }[]>? loaded when it is needed
 local hasRentDue ---@type boolean? nil until the start has checked the column
 local misplacedExit = vec3(-1452.25, -522.89, 56.93) -- Saved for Richard Majestic until 2025-09-07, stands in Del Perro Heights
+local exitProperty
 
 ---@param citizenId string
 ---@param property { owner?: string, keyholders: string }
@@ -134,9 +136,12 @@ function EnterProperty(playerSource, id, isSpawn)
         return
     end
 
+    if enteredProperty[playerSource] then exitProperty(playerSource, true) end
+
     local player = exports.qbx_core:GetPlayer(playerSource)
     citizenid[playerSource] = player.PlayerData.citizenid
 
+    local entrance
     local interactions = {}
     local isInteriorShell = tonumber(property.interior) ~= nil
     local stashes = json.decode(property.stash_options)
@@ -170,12 +175,14 @@ function EnterProperty(playerSource, id, isSpawn)
             coords = vec3(coords.x, coords.y, coords.z)
         }
         if interactData[i].type == 'exit' then
+            entrance = vec3(coords.x, coords.y, coords.z)
             SetEntityCoords(GetPlayerPed(playerSource), coords.x, coords.y, coords.z, false, false, false, false)
             SetEntityHeading(GetPlayerPed(playerSource), coords.w)
         end
     end
 
     enteredProperty[playerSource] = id
+    visits[playerSource] = entrance and { coords = entrance }
     insideProperty[id] = insideProperty[id] or {}
     insideProperty[id][#insideProperty[id] + 1] = playerSource
     lib.triggerClientEvent('qbx_properties:client:concealPlayers', insideProperty[id], insideProperty[id])
@@ -195,12 +202,14 @@ function EnterProperty(playerSource, id, isSpawn)
 end
 
 ---@param playerSource integer
-local function exitProperty(playerSource, isLogout)
+---@param isLogout? boolean
+---@param isOutside? boolean the player already left without using the exit
+function exitProperty(playerSource, isLogout, isOutside)
     local propertyId = enteredProperty[playerSource]
     if not propertyId then return end
 
     local enterCoords
-    if not isLogout then
+    if not isLogout and not isOutside then
         enterCoords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId}).coords)
         if enteredProperty[playerSource] ~= propertyId then return end
     end
@@ -241,6 +250,51 @@ end
 
 RegisterNetEvent('qbx_properties:server:exitProperty', function()
     exitProperty(source --[[@as number]])
+end)
+
+---@param playerSource integer
+---@return vector3? coords nil if the player has no ped at the moment
+local function getPlayerCoords(playerSource)
+    local ped = GetPlayerPed(playerSource)
+    if DoesEntityExist(ped) then return GetEntityCoords(ped) end
+end
+
+---@param playerSource integer
+---@return boolean hasLeft true if two checks in a row found the player too far away for any interior
+local function hasLeft(playerSource)
+    local visit, coords = visits[playerSource], getPlayerCoords(playerSource)
+    if not visit or not coords then return false end
+
+    local isFar = #(coords - visit.coords) > (sharedConfig.decoratingRange or 50.0) + 150.0
+    if isFar and visit.isFar == nil then return false end
+
+    local wasFar = visit.isFar
+    visit.isFar = isFar
+    return isFar and wasFar
+end
+
+CreateThread(function()
+    while true do
+        Wait(5000)
+        for playerSource in pairs(enteredProperty) do
+            if hasLeft(playerSource) then
+                Citizen.CreateThreadNow(function()
+                    exitProperty(playerSource, false, true)
+                end)
+            end
+        end
+    end
+end)
+
+AddEventHandler('qbx_medical:server:playerRespawned', function(playerSource)
+    if not enteredProperty[playerSource] then return end
+
+    local visit, coords = visits[playerSource], getPlayerCoords(playerSource)
+    Wait(5000) -- The hospital can still refuse the player, and the screen has to stay dark until it moved them
+    local newCoords = getPlayerCoords(playerSource)
+    if visits[playerSource] ~= visit or not coords or not newCoords or #(newCoords - coords) < 30.0 then return end
+
+    exitProperty(playerSource, false, true)
 end)
 
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
@@ -563,7 +617,7 @@ end)
 AddEventHandler('playerDropped', function ()
     local playerSource = source --[[@as number]]
     local propertyId, citizenId = enteredProperty[playerSource], citizenid[playerSource]
-    spawnedAt[playerSource], enteredProperty[playerSource], citizenid[playerSource] = nil, nil, nil
+    spawnedAt[playerSource], enteredProperty[playerSource], visits[playerSource], citizenid[playerSource] = nil, nil, nil, nil
 
     if not propertyId then return end
 
