@@ -9,7 +9,7 @@
         "property_taken": "Dieses Objekt ist nicht mehr verfügbar.",
         "rent_paid": "Du hast $%s Miete für %s bezahlt. Die nächste Miete ist in %s Stunde(n) fällig.",
         "invalid_price": "Der Preis oder das Mietintervall ist ungültig.",
-        "not_enough_rent": "Nicht genug Geld, um die Miete für %s zu bezahlen",
+        "not_enough_rent": "Du konntest die Miete für %s nicht bezahlen, dein Mietvertrag ist beendet.",
         "cannot_afford_rent": "Nicht genug Geld, um das Objekt zu mieten.",
         "rent_started": "Du mietest jetzt %s",
         "rent_stopped": "Du hast deinen Mietvertrag für %s beendet",

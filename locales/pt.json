@@ -9,7 +9,7 @@
         "property_taken": "Esta propriedade já não está disponível.",
         "rent_paid": "Pagaste $%s de renda por %s. A próxima renda vence em %s hora(s).",
         "invalid_price": "O preço ou o intervalo de aluguer não é válido.",
-        "not_enough_rent": "Dinheiro insuficiente para pagar a renda de %s",
+        "not_enough_rent": "Não conseguiste pagar a renda de %s, por isso o teu contrato de arrendamento terminou.",
         "cannot_afford_rent": "Dinheiro insuficiente para arrendar a propriedade.",
         "rent_started": "Agora arrendas %s",
         "rent_stopped": "Terminaste o teu contrato de arrendamento de %s",

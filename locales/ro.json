@@ -9,7 +9,7 @@
         "property_taken": "Această proprietate nu mai este disponibilă.",
         "rent_paid": "Ai plătit $%s chirie pentru %s. Următoarea chirie este scadentă în %s oră/ore.",
         "invalid_price": "Prețul sau intervalul chiriei nu este valid.",
-        "not_enough_rent": "Nu ai destui bani pentru a plăti chiria pentru %s",
+        "not_enough_rent": "Nu ai putut plăti chiria pentru %s, așa că contractul tău de închiriere s-a încheiat.",
         "cannot_afford_rent": "Nu ai destui bani pentru a închiria proprietatea.",
         "rent_started": "Acum închiriezi %s",
         "rent_stopped": "Ai încheiat contractul de închiriere pentru %s",

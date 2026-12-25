@@ -9,7 +9,7 @@
         "property_taken": "Denne ejendom er ikke længere ledig.",
         "rent_paid": "Du betalte $%s i leje for %s. Næste leje forfalder om %s time(r).",
         "invalid_price": "Prisen eller lejeintervallet er ikke gyldigt.",
-        "not_enough_rent": "Ikke nok penge til at betale leje for %s",
+        "not_enough_rent": "Du kunne ikke betale lejen for %s, så din lejekontrakt er ophørt.",
         "cannot_afford_rent": "Ikke nok penge til at leje ejendommen.",
         "rent_started": "Du lejer nu %s",
         "rent_stopped": "Du har opsagt din lejekontrakt for %s",

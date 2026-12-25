@@ -9,7 +9,7 @@
     "property_taken": "Bu mülk artık müsait değil.",
     "rent_paid": "$%s kira ödedin: %s. Sonraki kira %s saat sonra alınacak.",
     "invalid_price": "Fiyat veya kira aralığı geçersiz.",
-    "not_enough_rent": "%s kirasını ödemek için yeterli paran yok",
+    "not_enough_rent": "%s kirasını ödeyemediğin için kira sözleşmen sona erdi.",
     "cannot_afford_rent": "Mülkü kiralamak için yeterli paran yok.",
     "rent_started": "Artık %s mülkünü kiralıyorsun",
     "rent_stopped": "%s için kira sözleşmeni sonlandırdın",

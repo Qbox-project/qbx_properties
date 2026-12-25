@@ -838,9 +838,15 @@ local function takeRent(property)
         return false
     end
 
-    if player.Offline then
-        if player.PlayerData.money.bank - property.price < 0 then return false end
+    if player.PlayerData.money.bank - property.price < 0 then
+        if not player.Offline then
+            exports.qbx_core:Notify(player.PlayerData.source, locale('notify.not_enough_rent', property.property_name), 'error')
+        end
 
+        return false
+    end
+
+    if player.Offline then
         -- RemoveMoney does not save offline players before qbx_core 1.24.0
         if not lib.checkDependency('qbx_core', '1.24.0') then
             player.PlayerData.money.bank = player.PlayerData.money.bank - property.price
@@ -861,11 +867,9 @@ local function takeRent(property)
         return true
     end
 
-    if not paid then
-        exports.qbx_core:Notify(player.PlayerData.source, locale('notify.not_enough_rent', property.property_name), 'error')
-    end
+    if not paid then error('the payment was refused', 0) end
 
-    return paid
+    return true
 end
 
 ---@param property { id: integer, owner: string, price: integer, rent_interval: integer, rent_due: integer, property_name: string }
