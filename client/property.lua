@@ -10,6 +10,7 @@ local isConcealing = false
 local concealWhitelist = {}
 local blips = {}
 local blipRequest = 0
+local exitCount = 0 -- Models can take seconds to load, their objects are only created if this did not change meanwhile
 
 local function createBlip(coords, label, sprite, colour)
 	local blip = AddBlipForCoord(coords.x, coords.y, coords.z)
@@ -290,16 +291,22 @@ RegisterNetEvent('qbx_properties:client:updateInteractions', function(interactio
 end)
 
 RegisterNetEvent('qbx_properties:client:createInterior', function(interiorHash, interiorCoords)
+    local visit = exitCount
     lib.requestModel(interiorHash, 2000)
+    if visit ~= exitCount then return SetModelAsNoLongerNeeded(interiorHash) end
+
     interiorShell = CreateObjectNoOffset(interiorHash, interiorCoords.x, interiorCoords.y, interiorCoords.z, false, false, false)
     FreezeEntityPosition(interiorShell, true)
     SetModelAsNoLongerNeeded(interiorHash)
 end)
 
 RegisterNetEvent('qbx_properties:client:loadDecorations', function(decorations)
+    local visit = exitCount
     for i = 1, #decorations do
         local decoration = decorations[i]
         local success, message = pcall(lib.requestModel, decoration.model, 5000)
+        if visit ~= exitCount then return SetModelAsNoLongerNeeded(decoration.model) end
+
         if success then
             DecorationObjects[decoration.id] = CreateObjectNoOffset(decoration.model, decoration.coords.x, decoration.coords.y, decoration.coords.z, false, false, false)
             SetEntityCollision(DecorationObjects[decoration.id], true, true)
@@ -313,7 +320,10 @@ RegisterNetEvent('qbx_properties:client:loadDecorations', function(decorations)
 end)
 
 RegisterNetEvent('qbx_properties:client:addDecoration', function(id, hash, coords, rotation)
+    local visit = exitCount
     lib.requestModel(hash, 5000)
+    if visit ~= exitCount then return SetModelAsNoLongerNeeded(hash) end
+
     DecorationObjects[id] = CreateObjectNoOffset(hash, coords.x, coords.y, coords.z, false, false, false)
     FreezeEntityPosition(DecorationObjects[id], true)
     SetEntityRotation(DecorationObjects[id], rotation.x, rotation.y, rotation.z, 2, false)
@@ -327,6 +337,7 @@ end)
 
 RegisterNetEvent('qbx_properties:client:unloadProperty', function()
     DoScreenFadeIn(1000)
+    exitCount += 1
     insideProperty = false
     if DoesEntityExist(interiorShell) then DeleteEntity(interiorShell) end
     for _, v in pairs(DecorationObjects) do
