@@ -624,32 +624,67 @@ local function endRental(propertyId, tenant)
     return true
 end
 
+---@param property { id: integer, owner: string, price: integer, property_name: string }
+---@return boolean paid an error means that nothing was paid
+local function takeRent(property)
+    local player = exports.qbx_core:GetPlayerByCitizenId(property.owner)
+    if not player then
+        local offlinePlayer = exports.qbx_core:GetOfflinePlayer(property.owner)
+        -- The tenant may have logged in while the database answered
+        player = exports.qbx_core:GetPlayerByCitizenId(property.owner) or offlinePlayer
+    end
+
+    if not player then
+        print(string.format('%s does not exist anymore, consider checking property id %s', property.owner, property.id))
+        return false
+    end
+
+    if player.Offline then
+        player.PlayerData.money.bank = player.PlayerData.money.bank - property.price
+        if player.PlayerData.money.bank < 0 then return false end
+        if exports.qbx_core:SaveOffline(player.PlayerData) == false then error('the payment could not be saved', 0) end
+        return true
+    end
+
+    local success, paid = pcall(player.Functions.RemoveMoney, 'bank', property.price, string.format('Rent for %s', property.property_name))
+    if not success then
+        -- The money can already be gone at this point, trying again could take it twice
+        lib.print.error(string.format('Rent for property id %s: %s', property.id, paid))
+        return true
+    end
+
+    if not paid then
+        exports.qbx_core:Notify(player.PlayerData.source, string.format('Not enough money to pay rent for %s', property.property_name), 'error')
+    end
+
+    return paid
+end
+
 local function startRentThread(propertyId)
     CreateThread(function()
         local tenant
         while true do
-            local property = MySQL.single.await('SELECT owner, price, rent_interval, property_name FROM properties WHERE id = ?', {propertyId})
-            if not property or not property.owner then break end
-            tenant = property.owner
-
-            local player = exports.qbx_core:GetPlayerByCitizenId(property.owner) or exports.qbx_core:GetOfflinePlayer(property.owner)
-            if not player then print(string.format('%s does not exist anymore, consider checking property id %s', property.owner, propertyId)) break end
-
-            if player.Offline then
-                player.PlayerData.money.bank = player.PlayerData.money.bank - property.price
-                if player.PlayerData.money.bank < 0 then break end
-                exports.qbx_core:SaveOffline(player.PlayerData)
-            else
-                if not player.Functions.RemoveMoney('bank', property.price, string.format('Rent for %s', property.property_name)) then
-                    exports.qbx_core:Notify(player.PlayerData.source, string.format('Not enough money to pay rent for %s', property.property_name), 'error')
-                    break
-                end
+            local paid
+            local success, property = pcall(MySQL.single.await, 'SELECT id, owner, price, rent_interval, property_name FROM properties WHERE id = ?', {propertyId})
+            local message = property
+            if success then
+                if not property or not property.owner then return end
+                tenant = property.owner
+                success, paid = pcall(takeRent, property)
+                message = paid
             end
 
-            Wait(property.rent_interval * 3600000)
+            if not success then
+                lib.print.error(string.format('Could not collect the rent for property id %s, trying again in a minute: %s', propertyId, message))
+                Wait(60000)
+            elseif paid then
+                Wait(property.rent_interval * 3600000)
+            else
+                break
+            end
         end
 
-        if tenant then endRental(propertyId, tenant) end
+        endRental(propertyId, tenant)
     end)
 end
 
