@@ -8,14 +8,14 @@ local citizenid = {}
 local ring = {}
 
 exports.ox_inventory:registerHook('openInventory', function(payload)
-    local source = payload.source
-    local propertyName, ownerIdentifier = payload.inventoryId:match("^qbx_properties_([%w%s]+):([A-Z%d]+)$")
+    local propertyId = enteredProperty[payload.source]
+    if not propertyId then return false end
 
-    if not enteredProperty[source] then return false end
+    local property = MySQL.single.await('SELECT property_name, owner FROM properties WHERE id = ?', {propertyId})
+    if not property then return false end
 
-    local result = MySQL.single.await('SELECT `id` FROM `properties` WHERE `property_name` = ? AND `owner` = ?', {propertyName, ownerIdentifier})
-
-    return result.id == enteredProperty[source]
+    local stashId = string.format('qbx_properties_%s', property.property_name)
+    return payload.inventoryId == (property.owner and string.format('%s:%s', stashId, property.owner) or stashId)
 end, {
     inventoryFilter = {
         '^qbx_properties_[%w]+',
