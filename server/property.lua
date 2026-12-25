@@ -10,12 +10,20 @@ local spawnedAt = {} ---@type table<integer, integer> nil until a spawn point is
 local hasRentDue ---@type boolean? nil until the start has checked the column
 local misplacedExit = vec3(-1452.25, -522.89, 56.93) -- Saved for Richard Majestic until 2025-09-07, stands in Del Perro Heights
 
+---@param citizenId string
+---@param property { owner?: string, keyholders: string }
+---@return boolean
+local function isResident(citizenId, property)
+    return citizenId == property.owner or lib.table.contains(json.decode(property.keyholders), citizenId)
+end
+
 exports.ox_inventory:registerHook('openInventory', function(payload)
     local propertyId = enteredProperty[payload.source]
     if not propertyId then return false end
 
-    local property = MySQL.single.await('SELECT property_name, owner FROM properties WHERE id = ?', {propertyId})
-    if not property then return false end
+    local property = MySQL.single.await('SELECT property_name, owner, keyholders FROM properties WHERE id = ?', {propertyId})
+    local player = exports.qbx_core:GetPlayer(payload.source)
+    if not property or not player or not isResident(player.PlayerData.citizenid, property) then return false end
 
     local stashId = string.format('qbx_properties_%s', property.property_name)
     return payload.inventoryId == (property.owner and string.format('%s:%s', stashId, property.owner) or stashId)
@@ -253,13 +261,6 @@ lib.callback.register('qbx_properties:callback:requestOwnedProperties', function
 
     return properties
 end)
-
----@param citizenId string
----@param property { owner?: string, keyholders: string }
----@return boolean
-local function isResident(citizenId, property)
-    return citizenId == property.owner or lib.table.contains(json.decode(property.keyholders), citizenId)
-end
 
 lib.callback.register('qbx_properties:callback:requestProperties', function(source, propertyCoords)
     local player = exports.qbx_core:GetPlayer(source)
