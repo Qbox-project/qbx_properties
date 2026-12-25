@@ -1062,7 +1062,8 @@ Citizen.CreateThreadNow(function()
             end
 
             while true do
-                collectDueRents()
+                -- In a thread of its own, oxmysql before 2.14.4 never answers while the database is down
+                CreateThread(collectDueRents)
                 Wait(60000)
             end
         end)
