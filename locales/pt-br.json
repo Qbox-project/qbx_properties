@@ -18,7 +18,8 @@
         "price": "Preço",
         "price_description": "O preço de compra ou o preço descontado para aluguel",
         "rent_interval": "Intervalo de Aluguel",
-        "rent_interval_description": "O intervalo em que o aluguel será descontado em horas (torna a propriedade alugável em vez de comprável)"
+        "rent_interval_description": "O intervalo em que o aluguel será descontado em horas (torna a propriedade alugável em vez de comprável)",
+        "add_garage": "Adicionar garagem"
     },
     "menu": {
         "add_keyholder": "Adicionar Portador de Chave",
@@ -42,11 +43,31 @@
         "down": "Baixo",
         "submit": "Enviar"
     },
+    "keyMappings": {
+        "gizmo_translation": "Muda para o modo de movimentação",
+        "gizmo_rotation": "Muda para o modo de rotação",
+        "gizmo_select": "Seleciona o objeto destacado",
+        "gizmo_local": "Alinha o gizmo ao objeto"
+    },
     "drawtext": {
         "stash": "[E] - Cofre",
         "exit": "[E] - Sair | [G] - Gerenciar",
         "clothing": "[E] - Roupas | [G] - Trajes",
         "logout": "[E] - Sair",
         "view_property": "[E] - Ver Propriedade"
+    },
+    "logs": {
+        "create_property": "Tentando criar uma propriedade.",
+        "property_created": "Propriedade %s criada com sucesso.",
+        "enter_property": "O jogador %s entrou na propriedade %s.",
+        "exit_property": "O jogador %s saiu da propriedade de id %s.",
+        "apartment_selected": "O jogador %s selecionou o apartamento %s %s.",
+        "added_keyholder": "%s foi adicionado como portador de chave da propriedade %s.",
+        "removed_keyholder": "%s foi removido como portador de chave da propriedade %s.",
+        "rent_property": "O jogador %s alugou a propriedade %s.",
+        "buy_property": "O jogador %s comprou a propriedade %s.",
+        "stop_renting": "O jogador %s parou de alugar a propriedade %s.",
+        "add_decoration": "O jogador %s adicionou a decoração %s à propriedade %s.",
+        "remove_decoration": "O jogador %s removeu a decoração %s da propriedade %s."
     }
 }

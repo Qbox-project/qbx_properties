@@ -18,7 +18,8 @@
         "price": "Preço",
         "price_description": "O preço de compra ou o preço deduzido para o aluguer",
         "rent_interval": "Intervalo de Aluguer",
-        "rent_interval_description": "O intervalo em que o aluguer será deduzido em horas (torna a propriedade alugável em vez de comprável)"
+        "rent_interval_description": "O intervalo em que o aluguer será deduzido em horas (torna a propriedade alugável em vez de comprável)",
+        "add_garage": "Adicionar garagem"
     },
     "menu": {
         "add_keyholder": "Adicionar Portador de Chave",
@@ -33,7 +34,9 @@
         "properties": "Propriedades",
         "retrieve_properties": "Recuperar Propriedades Possuídas",
         "show_owned_properties": "Mostrar apenas propriedades que possuís",
-        "interior_preview": "Pré-visualização de Interior"
+        "interior_preview": "Pré-visualização de Interior",
+        "start_decorating": "Começar a Decorar",
+        "decorating_categories": "Categorias"
     },
     "instructButtons": {
         "up": "Cima",
@@ -52,5 +55,19 @@
         "clothing": "[E] - Roupas | [G] - Equipamentos",
         "logout": "[E] - Terminar Sessão",
         "view_property": "[E] - Ver Propriedade"
+    },
+    "logs": {
+        "create_property": "A tentar criar uma propriedade.",
+        "property_created": "Propriedade %s criada com sucesso.",
+        "enter_property": "O jogador %s entrou na propriedade %s.",
+        "exit_property": "O jogador %s saiu da propriedade com o id %s.",
+        "apartment_selected": "O jogador %s selecionou o apartamento %s %s.",
+        "added_keyholder": "%s foi adicionado como portador de chave da propriedade %s.",
+        "removed_keyholder": "%s foi removido como portador de chave da propriedade %s.",
+        "rent_property": "O jogador %s arrendou a propriedade %s.",
+        "buy_property": "O jogador %s comprou a propriedade %s.",
+        "stop_renting": "O jogador %s deixou de arrendar a propriedade %s.",
+        "add_decoration": "O jogador %s adicionou a decoração %s à propriedade %s.",
+        "remove_decoration": "O jogador %s removeu a decoração %s da propriedade %s."
     }
 }

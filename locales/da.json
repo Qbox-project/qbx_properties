@@ -18,7 +18,8 @@
         "price": "Pris",
         "price_description": "Købsprisen eller prisen fratrukket for leje",
         "rent_interval": "Lejeinterval",
-        "rent_interval_description": "Intervallet hvori lejen vil blive trukket i timer (gør ejendommen lejet i stedet for købt)"
+        "rent_interval_description": "Intervallet hvori lejen vil blive trukket i timer (gør ejendommen lejet i stedet for købt)",
+        "add_garage": "Tilføj garage"
     },
     "menu": {
         "add_keyholder": "Tilføj nøgleholder",
@@ -33,7 +34,9 @@
         "properties": "Ejendomme",
         "retrieve_properties": "Hent ejede ejendomme",
         "show_owned_properties": "Vis kun ejendomme, du ejer",
-        "interior_preview": "Indvendig forhåndsvisning"
+        "interior_preview": "Indvendig forhåndsvisning",
+        "start_decorating": "Begynd at indrette",
+        "decorating_categories": "Kategorier"
     },
     "instructButtons": {
         "up": "Op",
@@ -52,5 +55,19 @@
         "clothing": "[E] - Tøj | [G] - Outfits",
         "logout": "[E] - Log ud",
         "view_property": "[E] - Se ejendom"
+    },
+    "logs": {
+        "create_property": "Forsøger at oprette en ejendom.",
+        "property_created": "Ejendommen %s blev oprettet.",
+        "enter_property": "Spilleren %s gik ind i ejendommen %s.",
+        "exit_property": "Spilleren %s forlod ejendommen med id %s.",
+        "apartment_selected": "Spilleren %s valgte lejligheden %s %s.",
+        "added_keyholder": "Tilføjede %s som nøgleholder til ejendommen %s.",
+        "removed_keyholder": "Fjernede %s som nøgleholder fra ejendommen %s.",
+        "rent_property": "Spilleren %s lejede ejendommen %s.",
+        "buy_property": "Spilleren %s købte ejendommen %s.",
+        "stop_renting": "Spilleren %s stoppede med at leje ejendommen %s.",
+        "add_decoration": "Spilleren %s tilføjede dekorationen %s til ejendommen %s.",
+        "remove_decoration": "Spilleren %s fjernede dekorationen %s fra ejendommen %s."
     }
 }
