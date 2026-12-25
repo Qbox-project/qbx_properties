@@ -6,6 +6,7 @@ local enteredProperty = {}
 local insideProperty = {}
 local citizenid = {}
 local ring = {}
+local spawnedAt = {} ---@type table<integer, integer> nil until a spawn point is chosen, 0 once it was a property
 local hasRentDue ---@type boolean? nil until the start has checked the column
 local misplacedExit = vec3(-1452.25, -522.89, 56.93) -- Saved for Richard Majestic until 2025-09-07, stands in Del Perro Heights
 
@@ -104,7 +105,10 @@ function EnterProperty(playerSource, id, isSpawn)
     local propertyCoords = json.decode(property.coords)
     propertyCoords = vec3(propertyCoords.x, propertyCoords.y, propertyCoords.z)
     local playerCoords = GetEntityCoords(GetPlayerPed(playerSource))
-    if not isSpawn and #(playerCoords - propertyCoords) > 8.0 then return end
+    if not isSpawn and #(playerCoords - propertyCoords) > 8.0 then
+        if not enteredProperty[playerSource] then TriggerClientEvent('qbx_properties:client:unloadProperty', playerSource) end
+        return
+    end
 
     local player = exports.qbx_core:GetPlayer(playerSource)
     citizenid[playerSource] = player.PlayerData.citizenid
@@ -216,7 +220,13 @@ RegisterNetEvent('qbx_properties:server:exitProperty', function()
 end)
 
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
+    spawnedAt[source] = nil
     exitProperty(source, true)
+end)
+
+RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
+    local playerSource = source --[[@as number]]
+    spawnedAt[playerSource] = spawnedAt[playerSource] or os.time()
 end)
 
 lib.callback.register('qbx_properties:callback:loadProperties', function()
@@ -296,16 +306,26 @@ local function refuseEntry(playerSource, player, propertyId)
     player.Functions.SetMetaData('currentPropertyId', nil)
 end
 
+---@param playerSource integer
+---@return boolean canSpawn true once per login, at most five minutes after the spawn point was chosen
+local function useSpawn(playerSource)
+    local time = spawnedAt[playerSource]
+    spawnedAt[playerSource] = 0
+
+    return not time or os.time() - time < 300
+end
+
 RegisterNetEvent('qbx_properties:server:enterProperty', function(data)
     local playerSource = source --[[@as number]]
     local player = exports.qbx_core:GetPlayer(playerSource)
     local propertyId = data.id
+    local isSpawn = data.isSpawn and useSpawn(playerSource)
     if not hasAccess(player.PlayerData.citizenid, propertyId) then
         refuseEntry(playerSource, player, propertyId)
         return
     end
 
-    EnterProperty(playerSource, propertyId, data.isSpawn)
+    EnterProperty(playerSource, propertyId, isSpawn)
 end)
 
 RegisterNetEvent('qbx_properties:server:ringProperty', function(data)
@@ -512,6 +532,7 @@ end)
 
 AddEventHandler('playerDropped', function ()
     local playerSource = source --[[@as number]]
+    spawnedAt[playerSource] = nil
 
     if not enteredProperty[playerSource] then return end
 
