@@ -233,6 +233,11 @@ AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
     exitProperty(source, true)
 end)
 
+-- The core waits after the event above, long enough to finish entering a property
+AddEventHandler('qbx_core:server:playerLoggedOut', function(source)
+    exitProperty(source, true)
+end)
+
 RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
     local playerSource = source --[[@as number]]
     spawnedAt[playerSource] = spawnedAt[playerSource] or os.time()
@@ -534,20 +539,21 @@ end)
 
 AddEventHandler('playerDropped', function ()
     local playerSource = source --[[@as number]]
-    spawnedAt[playerSource] = nil
+    local propertyId, citizenId = enteredProperty[playerSource], citizenid[playerSource]
+    spawnedAt[playerSource], enteredProperty[playerSource], citizenid[playerSource] = nil, nil, nil
 
-    if not enteredProperty[playerSource] then return end
+    if not propertyId then return end
 
-    for i = 1, #insideProperty[enteredProperty[playerSource]] do
-        if insideProperty[enteredProperty[playerSource]][i] == playerSource then
-            table.remove(insideProperty[enteredProperty[playerSource]], i)
+    for i = 1, #insideProperty[propertyId] do
+        if insideProperty[propertyId][i] == playerSource then
+            table.remove(insideProperty[propertyId], i)
             break
         end
     end
 
     Wait(50)
-    local coords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {enteredProperty[playerSource]}).coords)
-    MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(coords.x, coords.y, coords.z, 0.0)), citizenid[playerSource] })
+    local coords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId}).coords)
+    MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(coords.x, coords.y, coords.z, 0.0)), citizenId })
 end)
 
 local function getGarageName(propertyName)
