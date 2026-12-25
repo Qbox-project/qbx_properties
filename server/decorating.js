@@ -68,6 +68,8 @@ try {
   }
 
   onNet("screenshotFurniture", async (filename) => {
+    if (typeof filename !== "string" || !/^[\w-]+$/.test(filename)) return;
+
     try {
       exports.screencapture.serverCapture(
         source,
