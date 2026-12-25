@@ -307,6 +307,7 @@ end)
 ---@param door vector3
 ---@param citizenId string
 local function saveDoor(door, citizenId)
+    exports.qbx_core:GetOfflinePlayer(citizenId) -- Newer versions of the core only answer once their last save is written
     MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(door.x, door.y, door.z, 0.0)), citizenId })
 end
 
@@ -317,7 +318,6 @@ local function exitByLogout(playerSource)
 
     exitProperty(playerSource, true)
     Wait(500) -- Until then the core saves the position inside
-    exports.qbx_core:GetOfflinePlayer(citizenId) -- Newer versions of the core only answer once their last save is written
     saveDoor(door, citizenId)
 end
 
