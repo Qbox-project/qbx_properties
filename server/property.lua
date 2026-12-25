@@ -575,9 +575,12 @@ RegisterNetEvent('qbx_properties:server:addKeyholder', function(keyholderCid)
 
     local keyholders = json.decode(result.keyholders)
     if lib.table.contains(keyholders, keyholderCid) then return end
+
+    local keyholder = exports.qbx_core:GetPlayerByCitizenId(keyholderCid)
+    if not keyholder then return end
+
     keyholders[#keyholders + 1] = keyholderCid
     MySQL.Sync.execute('UPDATE properties SET keyholders = ? WHERE id = ? AND owner = ?', {json.encode(keyholders), propertyId, result.owner})
-    local keyholder = exports.qbx_core:GetPlayerByCitizenId(keyholderCid)
     exports.qbx_core:Notify(playerSource, keyholder.PlayerData.charinfo.firstname.. locale('notify.keyholder'))
     exports.qbx_core:Notify(keyholder.PlayerData.source, locale('notify.added_as_keyholder'))
 
