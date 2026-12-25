@@ -128,7 +128,10 @@ end
 function EnterProperty(playerSource, id, isSpawn)
     local savedDecorations = MySQL.query.await('SELECT `id`, `model`, `coords`, `rotation` FROM `properties_decorations` WHERE `property_id` = ?', {id})
     local property = MySQL.single.await('SELECT * FROM properties WHERE id = ?', {id})
-    if not property then return end -- Lua and its stupid need check nil warnings
+    if not property then
+        if not enteredProperty[playerSource] then TriggerClientEvent('qbx_properties:client:unloadProperty', playerSource) end
+        return
+    end
     id = property.id
     local propertyCoords = json.decode(property.coords)
     propertyCoords = vec3(propertyCoords.x, propertyCoords.y, propertyCoords.z)
