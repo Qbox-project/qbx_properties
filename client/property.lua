@@ -208,6 +208,7 @@ local function prepareManageMenu()
 end
 
 local function checkInteractions()
+    local visit = exitCount
     local interactOptions = {
         ['stash'] = function(coords)
             qbx.drawText3d({ coords = coords, text = locale('drawtext.stash') })
@@ -249,10 +250,11 @@ local function checkInteractions()
                 DoScreenFadeOut(1000)
                 while not IsScreenFadedOut() do Wait(0) end
                 TriggerServerEvent('qbx_properties:server:logoutProperty')
+                Wait(3000)
+                if visit == exitCount then DoScreenFadeIn(1000) end
             end
         end,
     }
-    local visit = exitCount
     CreateThread(function()
         while visit == exitCount do
             local sleep = 800
