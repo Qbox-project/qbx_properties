@@ -8,6 +8,7 @@ local visits = {} ---@type table<integer, { coords: vector3, isFar?: boolean }?>
 local citizenid = {}
 local ring = {}
 local spawnedAt = {} ---@type table<integer, integer> nil until a spawn point is chosen, 0 once it was a property
+local insideBefore = {} ---@type table<integer, vector3?> positions of the players who were in a property when the resource started
 local furniture ---@type table<string, { object: string, label: string }[]>? loaded when it is needed
 local hasRentDue ---@type boolean? nil until the start has checked the column
 local misplacedExit = vec3(-1452.25, -522.89, 56.93) -- Saved for Richard Majestic until 2025-09-07, stands in Del Perro Heights
@@ -297,8 +298,16 @@ AddEventHandler('qbx_medical:server:playerRespawned', function(playerSource)
     exitProperty(playerSource, false, true)
 end)
 
+CreateThread(function()
+    for playerSource, player in pairs(exports.qbx_core:GetQBPlayers()) do
+        if player.PlayerData.metadata.currentPropertyId and Player(playerSource).state.isLoggedIn then
+            insideBefore[playerSource] = getPlayerCoords(playerSource)
+        end
+    end
+end)
+
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
-    spawnedAt[source] = nil
+    spawnedAt[source], insideBefore[source] = nil, nil
     exitProperty(source, true)
 end)
 
@@ -410,6 +419,34 @@ RegisterNetEvent('qbx_properties:server:enterProperty', function(data)
     end
 
     EnterProperty(playerSource, propertyId, isSpawn)
+end)
+
+RegisterNetEvent('qbx_properties:server:clientRestarted', function()
+    local playerSource = source --[[@as number]]
+    local coords = insideBefore[playerSource]
+    insideBefore[playerSource] = nil
+    local player = coords and exports.qbx_core:GetPlayer(playerSource)
+    local propertyId = player and player.PlayerData.metadata.currentPropertyId
+    if not propertyId then return end
+
+    -- Players stay hidden on the client when the resource stops
+    TriggerClientEvent('qbx_properties:client:revealPlayers', playerSource)
+
+    local property = MySQL.single.await('SELECT coords, interior, interact_options, stash_options FROM properties WHERE id = ?', {propertyId})
+    if not property or not isNearInterior(property, getInteriorOrigin(property), coords) then return end
+
+    -- The value can be old, players in front of the building have to stay there
+    local door = json.decode(property.coords)
+    if #(coords - vec3(door.x, door.y, door.z)) < 100.0 and math.abs(coords.z - door.z) < 8.0 then return end
+
+    local canEnter = hasAccess(player.PlayerData.citizenid, propertyId)
+    if enteredProperty[playerSource] then return end
+
+    if canEnter then
+        EnterProperty(playerSource, propertyId, true)
+    else
+        refuseEntry(playerSource, player, propertyId)
+    end
 end)
 
 RegisterNetEvent('qbx_properties:server:ringProperty', function(data)
@@ -617,7 +654,7 @@ end)
 AddEventHandler('playerDropped', function ()
     local playerSource = source --[[@as number]]
     local propertyId, citizenId = enteredProperty[playerSource], citizenid[playerSource]
-    spawnedAt[playerSource], enteredProperty[playerSource], visits[playerSource], citizenid[playerSource] = nil, nil, nil, nil
+    spawnedAt[playerSource], enteredProperty[playerSource], visits[playerSource], citizenid[playerSource], insideBefore[playerSource] = nil, nil, nil, nil, nil
 
     if not propertyId then return end
 
