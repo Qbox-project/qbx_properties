@@ -56,7 +56,7 @@
     "submit": "Onayla"
   },
   "keyMappings": {
-    "gizmo_translation": "Çeviri modunu etkinleştirir",
+    "gizmo_translation": "Taşıma modunu etkinleştirir",
     "gizmo_rotation": "Dönüş modunu etkinleştirir",
     "gizmo_select": "Şu anda seçili olanı belirler",
     "gizmo_local": "Gizmo'yu nesneye yerel olarak ayarlar"

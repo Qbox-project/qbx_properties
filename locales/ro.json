@@ -56,7 +56,7 @@
         "submit": "Trimite"
     },
     "keyMappings": {
-        "gizmo_translation": "Schimba la modul traducere",
+        "gizmo_translation": "Schimbă la modul de deplasare",
         "gizmo_rotation": "Schimba la modul rotatie",
         "gizmo_select": "Selecteaza obiectul actual",
         "gizmo_local": "Seteaza gizmo local la entitate"
