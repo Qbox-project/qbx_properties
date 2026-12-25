@@ -6,7 +6,8 @@
         "added_as_keyholder": "Zostano dodanym jako osoba z dostępem.",
         "removed_as_keyholder": " zostało usunięte jako osoba z dostępem.",
         "furniture_outside": "Nie możesz umieszczać mebli poza nieruchomością.",
-        "property_taken": "Ta nieruchomość nie jest już dostępna."
+        "property_taken": "Ta nieruchomość nie jest już dostępna.",
+        "rent_paid": "Zapłacono $%s czynszu za %s. Następny czynsz zostanie pobrany za %s godz."
     },
     "alert": {
         "give_keys": "Przekazać dostęp tej osobie?",
@@ -20,7 +21,8 @@
         "price_description": "Cena zakupu lub kwota potrącana za wynajem",
         "rent_interval": "Interwał wynajmu",
         "rent_interval_description": "Interwał, w którym będzie potrącana opłata za wynajem, w godzinach (czyni nieruchomość wynajmowaną zamiast kupowaną)",
-        "add_garage": "Dodaj garaż"
+        "add_garage": "Dodaj garaż",
+        "rent_property": "Wynająć %s za $%s? Pierwszy czynsz płacisz od razu, a następnie co %s godz."
     },
     "menu": {
         "add_keyholder": "Dodaj osobę z dostępem",

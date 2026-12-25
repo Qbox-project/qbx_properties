@@ -6,7 +6,8 @@
     "added_as_keyholder": "Anahtar sahibi olarak eklendin.",
     "removed_as_keyholder": " anahtar sahibi listesinden çıkarıldı.",
     "furniture_outside": "Mülkün dışına mobilya yerleştiremezsin.",
-    "property_taken": "Bu mülk artık müsait değil."
+    "property_taken": "Bu mülk artık müsait değil.",
+    "rent_paid": "$%s kira ödedin: %s. Sonraki kira %s saat sonra alınacak."
   },
   "alert": {
     "give_keys": "Bu kişiye anahtar vermek istiyor musun?",
@@ -20,7 +21,8 @@
     "price_description": "Satın alma fiyatı veya kiradan düşülen tutar",
     "rent_interval": "Kira Aralığı",
     "rent_interval_description": "Kiranın saat cinsinden kesileceği aralık (mülkü kiralanabilir hale getirir, satın alınabilir değil)",
-    "add_garage": "Garaj Ekle"
+    "add_garage": "Garaj Ekle",
+    "rent_property": "%s mülkünü $%s karşılığında kiralamak istiyor musun? İlk kirayı hemen, sonrakileri her %s saatte bir ödersin."
   },
   "menu": {
     "add_keyholder": "Anahtar Sahibi Ekle",

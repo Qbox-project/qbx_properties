@@ -6,7 +6,8 @@
         "added_as_keyholder": "You have been added as a keyholder.",
         "removed_as_keyholder": " has been removed as a keyholder.",
         "furniture_outside": "You can't place furniture outside of the property.",
-        "property_taken": "This property is no longer available."
+        "property_taken": "This property is no longer available.",
+        "rent_paid": "You paid $%s rent for %s. The next rent is due in %s hour(s)."
     },
     "alert": {
         "give_keys": "Give keys to this person?",
@@ -20,7 +21,8 @@
         "price_description": "The purchasing price or the price deducted for rent",
         "rent_interval": "Rent interval",
         "rent_interval_description": "The interval in which the rent will be deducted in hours (makes the property rentable instead of purchasable)",
-        "add_garage": "Add Garage"
+        "add_garage": "Add Garage",
+        "rent_property": "Rent %s for $%s? You pay the first rent right away and then every %s hour(s)."
     },
     "menu": {
         "add_keyholder": "Add Keyholder",

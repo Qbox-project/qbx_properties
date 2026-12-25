@@ -1,1 +1,1 @@
-ALTER TABLE `properties` ADD COLUMN IF NOT EXISTS `garage` JSON DEFAULT NULL AFTER `stash_options`;
+ALTER TABLE `properties` ADD COLUMN `garage` JSON DEFAULT NULL AFTER `stash_options`;

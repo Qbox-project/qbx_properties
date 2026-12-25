@@ -6,7 +6,8 @@
         "added_as_keyholder": "あなたはキーホルダーとして追加されました。",
         "removed_as_keyholder": " がキーホルダーから削除されました。",
         "furniture_outside": "物件の外に家具を置くことはできません。",
-        "property_taken": "この物件はもう利用できません。"
+        "property_taken": "この物件はもう利用できません。",
+        "rent_paid": "家賃 $%s を支払いました（%s）。次の家賃は %s 時間後です。"
     },
     "alert": {
         "give_keys": "この人物に鍵を渡しますか？",
@@ -20,7 +21,8 @@
         "price_description": "購入価格または家賃として差し引かれる金額",
         "rent_interval": "家賃間隔",
         "rent_interval_description": "家賃が差し引かれる間隔（時間単位、購入でなくレンタル物件になります）",
-        "add_garage": "ガレージを追加"
+        "add_garage": "ガレージを追加",
+        "rent_property": "%s を $%s で借りますか？最初の家賃は今すぐ支払い、その後は %s 時間ごとに支払います。"
     },
     "menu": {
         "add_keyholder": "キーホルダーを追加",

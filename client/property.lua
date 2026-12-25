@@ -359,7 +359,7 @@ local function singlePropertyMenu(property, noBackMenu)
                 onSelect = function()
                     local alert = lib.alertDialog({
                         header = string.format('Renting - %s', property.property_name),
-                        content = string.format('Are you sure you want to rent %s for $%s which will be billed every %sh(s)?', property.property_name, property.price, property.rent_interval),
+                        content = locale('alert.rent_property', property.property_name, property.price, property.rent_interval),
                         centered = true,
                         cancel = true
                     })

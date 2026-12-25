@@ -1,0 +1,1 @@
+ALTER TABLE `properties` ADD COLUMN `rent_due` BIGINT DEFAULT NULL AFTER `rent_interval`;

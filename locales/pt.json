@@ -6,7 +6,8 @@
         "added_as_keyholder": "Foste adicionado como portador de chave.",
         "removed_as_keyholder": " foste removido como portador de chave.",
         "furniture_outside": "Não podes colocar móveis fora da propriedade.",
-        "property_taken": "Esta propriedade já não está disponível."
+        "property_taken": "Esta propriedade já não está disponível.",
+        "rent_paid": "Pagaste $%s de renda por %s. A próxima renda vence em %s hora(s)."
     },
     "alert": {
         "give_keys": "Dar chaves a esta pessoa?",
@@ -20,7 +21,8 @@
         "price_description": "O preço de compra ou o preço deduzido para o aluguer",
         "rent_interval": "Intervalo de Aluguer",
         "rent_interval_description": "O intervalo em que o aluguer será deduzido em horas (torna a propriedade alugável em vez de comprável)",
-        "add_garage": "Adicionar garagem"
+        "add_garage": "Adicionar garagem",
+        "rent_property": "Arrendar %s por $%s? Pagas a primeira renda agora e depois a cada %s hora(s)."
     },
     "menu": {
         "add_keyholder": "Adicionar Portador de Chave",

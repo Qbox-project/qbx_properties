@@ -6,7 +6,8 @@
         "added_as_keyholder": "Du er blevet tilføjet som nøgleholder.",
         "removed_as_keyholder": " er blevet fjernet som nøgleholder.",
         "furniture_outside": "Du kan ikke placere møbler uden for ejendommen.",
-        "property_taken": "Denne ejendom er ikke længere ledig."
+        "property_taken": "Denne ejendom er ikke længere ledig.",
+        "rent_paid": "Du betalte $%s i leje for %s. Næste leje forfalder om %s time(r)."
     },
     "alert": {
         "give_keys": "Giv nøgler til denne person?",
@@ -20,7 +21,8 @@
         "price_description": "Købsprisen eller prisen fratrukket for leje",
         "rent_interval": "Lejeinterval",
         "rent_interval_description": "Intervallet hvori lejen vil blive trukket i timer (gør ejendommen lejet i stedet for købt)",
-        "add_garage": "Tilføj garage"
+        "add_garage": "Tilføj garage",
+        "rent_property": "Vil du leje %s for $%s? Du betaler den første leje med det samme og derefter hver %s. time."
     },
     "menu": {
         "add_keyholder": "Tilføj nøgleholder",
