@@ -1,8 +1,4 @@
 local sharedConfig = require 'config.shared'
-local values = {}
-for k in pairs(sharedConfig.interiors) do
-    values[#values + 1] = k
-end
 
 local car = 0
 local shell = 0
@@ -10,6 +6,18 @@ local playerCoords = vec3(0, 0, 0)
 local garageCoords = nil
 local garageHeading = 0.0
 local isPreviewing = false
+
+---@return (string | integer)[]
+local function getAvailableInteriors()
+    local interiors = {}
+    for interior in pairs(sharedConfig.interiors) do
+        if type(interior) ~= 'number' or IsModelValid(interior) or IsModelInCdimage(interior) then
+            interiors[#interiors + 1] = interior
+        end
+    end
+
+    return interiors
+end
 
 local function showText()
     lib.showTextUI('BACKSPACE - Exit  \n ARROW LEFT - Turn left  \n ARROW RIGHT - Turn right  \n ENTER - Confirm Placement')
@@ -117,7 +125,7 @@ lib.registerMenu({
         stopPreview()
     end,
     options = {
-        { label = 'Interiors', values = values, args = values, icon = 'house' },
+        { label = 'Interiors', values = {}, args = {}, icon = 'house' },
     }
 }, function(_, scrollIndex, args)
     stopPreview()
@@ -145,7 +153,9 @@ RegisterNetEvent('qbx_properties:client:createProperty', function()
     playerCoords = GetEntityCoords(cache.ped)
     garageCoords = nil
     isPreviewing = true
-    previewProperty(values[1])
+    local interiors = getAvailableInteriors()
+    previewProperty(interiors[1])
+    lib.setMenuOptions('qbx_properties_realtor_menu', { label = 'Interiors', values = interiors, args = interiors, icon = 'house' }, 1)
     lib.showMenu('qbx_properties_realtor_menu')
     while isPreviewing do
         local players = GetActivePlayers()
