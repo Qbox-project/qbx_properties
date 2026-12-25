@@ -167,13 +167,20 @@ end
 
 ---@param playerSource integer
 local function exitProperty(playerSource, isLogout)
-    if not enteredProperty[playerSource] then return end
+    local propertyId = enteredProperty[playerSource]
+    if not propertyId then return end
 
+    local enterCoords
+    if not isLogout then
+        enterCoords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId}).coords)
+        if enteredProperty[playerSource] ~= propertyId then return end
+    end
+
+    -- Sent after the query, others who leave meanwhile would hide players from this one again
     TriggerClientEvent('qbx_properties:client:unloadProperty', playerSource)
     TriggerClientEvent('qbx_properties:client:revealPlayers', playerSource)
 
-    if not isLogout then
-        local enterCoords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {enteredProperty[playerSource]}).coords)
+    if enterCoords then
         SetEntityCoords(GetPlayerPed(playerSource), enterCoords.x, enterCoords.y, enterCoords.z, false, false, false, false)
     end
 
@@ -401,7 +408,7 @@ RegisterNetEvent('qbx_properties:server:addKeyholder', function(keyholderCid)
     local keyholders = json.decode(result.keyholders)
     if lib.table.contains(keyholders, keyholderCid) then return end
     keyholders[#keyholders + 1] = keyholderCid
-    MySQL.Sync.execute('UPDATE properties SET keyholders = ? WHERE id = ?', {json.encode(keyholders), propertyId})
+    MySQL.Sync.execute('UPDATE properties SET keyholders = ? WHERE id = ? AND owner = ?', {json.encode(keyholders), propertyId, result.owner})
     local keyholder = exports.qbx_core:GetPlayerByCitizenId(keyholderCid)
     exports.qbx_core:Notify(playerSource, keyholder.PlayerData.charinfo.firstname.. locale('notify.keyholder'))
     exports.qbx_core:Notify(keyholder.PlayerData.source, locale('notify.added_as_keyholder'))
@@ -432,7 +439,7 @@ RegisterNetEvent('qbx_properties:server:removeKeyholder', function(keyholderCid)
         end
     end
 
-    MySQL.Sync.execute('UPDATE properties SET keyholders = ? WHERE id = ?', {json.encode(keyholders), propertyId})
+    MySQL.Sync.execute('UPDATE properties SET keyholders = ? WHERE id = ? AND owner = ?', {json.encode(keyholders), propertyId, result.owner})
     local keyholder = exports.qbx_core:GetOfflinePlayer(keyholderCid)
     exports.qbx_core:Notify(playerSource, keyholder.PlayerData.charinfo.firstname.. locale('notify.removed_as_keyholder'))
 
@@ -597,6 +604,26 @@ local function claimProperty(citizenId, property)
     return MySQL.update.await('UPDATE properties SET owner = ?, keyholders = JSON_OBJECT() WHERE id = ? AND owner IS NULL AND rent_interval <=> ?', {citizenId, property.id, property.rent_interval}) == 1
 end
 
+---@param propertyId integer
+---@param tenant string
+---@return boolean success false if the property was not rented by the tenant anymore
+local function endRental(propertyId, tenant)
+    if MySQL.update.await('UPDATE properties SET owner = NULL, keyholders = JSON_OBJECT() WHERE id = ? AND owner = ? AND rent_interval IS NOT NULL', {propertyId, tenant}) ~= 1 then return false end
+
+    local player = exports.qbx_core:GetPlayerByCitizenId(tenant)
+    if player then TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', player.PlayerData.source) end
+
+    for _, playerSource in ipairs(insideProperty[propertyId] or {}) do
+        if enteredProperty[playerSource] == propertyId then
+            CreateThread(function()
+                exitProperty(playerSource)
+            end)
+        end
+    end
+
+    return true
+end
+
 local function startRentThread(propertyId)
     CreateThread(function()
         local tenant
@@ -622,9 +649,7 @@ local function startRentThread(propertyId)
             Wait(property.rent_interval * 3600000)
         end
 
-        MySQL.update.await('UPDATE properties SET owner = ? WHERE id = ?', {nil, propertyId})
-        local player = tenant and exports.qbx_core:GetPlayerByCitizenId(tenant)
-        if player then TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', player.PlayerData.source) end
+        if tenant then endRental(propertyId, tenant) end
     end)
 end
 
@@ -718,21 +743,21 @@ Citizen.CreateThreadNow(function()
         startRentThread(properties[i].id)
     end
 
+    -- Rentals that ended without payment used to keep their key holders
+    MySQL.update.await('UPDATE properties SET keyholders = JSON_OBJECT() WHERE owner IS NULL AND rent_interval IS NOT NULL')
+
     registerGarages()
 end)
 
 RegisterNetEvent('qbx_properties:server:stopRenting', function()
     local player = exports.qbx_core:GetPlayer(source)
     local propertyId = enteredProperty[source]
-    local property = MySQL.single.await('SELECT owner, property_name FROM properties WHERE id = ?', {propertyId})
-    if player.PlayerData.citizenid ~= property.owner then return end
+    if not player or not propertyId then return end
+
+    local property = MySQL.single.await('SELECT property_name FROM properties WHERE id = ?', {propertyId})
+    if not property or not endRental(propertyId, player.PlayerData.citizenid) then return end
 
     exports.qbx_core:Notify(player.PlayerData.source, string.format('You stopped your rental contract for %s', property.property_name), 'success')
-    MySQL.update.await('UPDATE properties SET owner = ?, keyholders = JSON_OBJECT() WHERE id = ?', {nil, propertyId})
-    TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', player.PlayerData.source)
-    for _ = 1, #insideProperty[propertyId] do
-        exitProperty(insideProperty[propertyId][1])
-    end
 
     logger.log({
         source = player.PlayerData.source,

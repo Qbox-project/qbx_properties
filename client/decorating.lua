@@ -307,6 +307,15 @@ function ToggleDecorating(shell, interactions)
     cursorMode = false
 end
 
+RegisterNetEvent('qbx_properties:client:unloadProperty', function()
+    if not IsDecorating then return end
+
+    lib.hideContext()
+    lib.closeAlertDialog()
+    if DoesEntityExist(previewObject) then DeleteEntity(previewObject) end
+    ToggleDecorating()
+end)
+
 RegisterKeyMapping('+gizmoTranslation', locale('keyMappings.gizmo_translation'), 'keyboard', 'T')
 RegisterKeyMapping('+gizmoRotation', locale('keyMappings.gizmo_rotation'), 'keyboard', 'R')
 RegisterKeyMapping("+gizmoSelect", locale('keyMappings.gizmo_select'), "MOUSE_BUTTON", "MOUSE_LEFT")
