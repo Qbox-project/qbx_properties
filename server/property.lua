@@ -513,6 +513,21 @@ local function registerGarages()
     end
 end
 
+---@param player table
+---@param price integer
+---@param accounts string[] tried in this order
+---@param reason string
+---@return boolean success
+local function pay(player, price, accounts, reason)
+    for i = 1, #accounts do
+        if player.PlayerData.money[accounts[i]] >= price and player.Functions.RemoveMoney(accounts[i], price, reason) then
+            return true
+        end
+    end
+
+    return false
+end
+
 local function startRentThread(propertyId)
     CreateThread(function()
         local tenant
@@ -585,7 +600,7 @@ RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)
 
     if #(playerCoords - vec3(propertyCoords.x, propertyCoords.y, propertyCoords.z)) > 8.0 or property.owner then return end
 
-    if not player.Functions.RemoveMoney('cash', property.price, string.format('Purchased %s', property.property_name)) and not player.Functions.RemoveMoney('bank', property.price, string.format('Purchased %s', property.property_name)) then
+    if not pay(player, property.price, {'cash', 'bank'}, string.format('Purchased %s', property.property_name)) then
         exports.qbx_core:Notify(playerSource, 'Not enough money to purchase property.', 'error')
         return
     end
