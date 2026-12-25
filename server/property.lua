@@ -745,7 +745,7 @@ local function takeRent(property)
     end
 
     if not paid then
-        exports.qbx_core:Notify(player.PlayerData.source, string.format('Not enough money to pay rent for %s', property.property_name), 'error')
+        exports.qbx_core:Notify(player.PlayerData.source, locale('notify.not_enough_rent', property.property_name), 'error')
     end
 
     return paid
@@ -801,7 +801,7 @@ RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
 
     local citizenId = player.PlayerData.citizenid
     if not canPay(player, property.price, {'bank'}) then
-        exports.qbx_core:Notify(playerSource, 'Not enough money to rent property.', 'error')
+        exports.qbx_core:Notify(playerSource, locale('notify.cannot_afford_rent'), 'error')
         return
     end
 
@@ -812,7 +812,7 @@ RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
 
     if not pay(playerSource, citizenId, property.price, {'bank'}, string.format('Rent for %s', property.property_name)) then
         endRental(property.id, citizenId)
-        exports.qbx_core:Notify(playerSource, 'Not enough money to rent property.', 'error')
+        exports.qbx_core:Notify(playerSource, locale('notify.cannot_afford_rent'), 'error')
         return
     end
 
@@ -822,7 +822,7 @@ RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
         registerGarage(property)
     end
 
-    exports.qbx_core:Notify(playerSource, string.format('Successfully started renting %s', property.property_name), 'success')
+    exports.qbx_core:Notify(playerSource, locale('notify.rent_started', property.property_name), 'success')
     exports.qbx_core:Notify(playerSource, locale('notify.rent_paid', property.price, property.property_name, property.rent_interval))
     TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
 
@@ -844,7 +844,7 @@ RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)
 
     local citizenId = player.PlayerData.citizenid
     if not canPay(player, property.price, {'cash', 'bank'}) then
-        exports.qbx_core:Notify(playerSource, 'Not enough money to purchase property.', 'error')
+        exports.qbx_core:Notify(playerSource, locale('notify.cannot_afford_purchase'), 'error')
         return
     end
 
@@ -855,7 +855,7 @@ RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)
 
     if not pay(playerSource, citizenId, property.price, {'cash', 'bank'}, string.format('Purchased %s', property.property_name)) then
         MySQL.update.await('UPDATE properties SET owner = NULL WHERE id = ? AND owner = ?', {property.id, citizenId})
-        exports.qbx_core:Notify(playerSource, 'Not enough money to purchase property.', 'error')
+        exports.qbx_core:Notify(playerSource, locale('notify.cannot_afford_purchase'), 'error')
         return
     end
 
@@ -866,7 +866,7 @@ RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)
     end
 
     TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
-    exports.qbx_core:Notify(playerSource, string.format('Successfully purchased %s for $%s', property.property_name, property.price))
+    exports.qbx_core:Notify(playerSource, locale('notify.purchased', property.property_name, property.price))
 
     logger.log({
         source = playerSource,
@@ -948,7 +948,7 @@ RegisterNetEvent('qbx_properties:server:stopRenting', function()
     local property = MySQL.single.await('SELECT property_name FROM properties WHERE id = ?', {propertyId})
     if not property or not endRental(propertyId, player.PlayerData.citizenid) then return end
 
-    exports.qbx_core:Notify(player.PlayerData.source, string.format('You stopped your rental contract for %s', property.property_name), 'success')
+    exports.qbx_core:Notify(player.PlayerData.source, locale('notify.rent_stopped', property.property_name), 'success')
 
     logger.log({
         source = player.PlayerData.source,

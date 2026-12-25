@@ -8,7 +8,15 @@
         "furniture_outside": "No puedes colocar muebles fuera de la propiedad.",
         "property_taken": "Esta propiedad ya no está disponible.",
         "rent_paid": "Pagaste $%s de alquiler por %s. El próximo pago vence en %s hora(s).",
-        "invalid_price": "El precio o el intervalo de alquiler no es válido."
+        "invalid_price": "El precio o el intervalo de alquiler no es válido.",
+        "not_enough_rent": "No tienes suficiente dinero para pagar el alquiler de %s",
+        "cannot_afford_rent": "No tienes suficiente dinero para alquilar la propiedad.",
+        "rent_started": "Ahora alquilas %s",
+        "rent_stopped": "Has terminado tu contrato de alquiler de %s",
+        "cannot_afford_purchase": "No tienes suficiente dinero para comprar la propiedad.",
+        "purchased": "Has comprado %s por $%s",
+        "not_realtor": "No eres agente inmobiliario",
+        "invalid_garage": "Ubicación del garaje no válida."
     },
     "alert": {
         "give_keys": "¿Dar llaves a esta persona?",

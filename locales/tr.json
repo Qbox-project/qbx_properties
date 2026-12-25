@@ -8,7 +8,15 @@
     "furniture_outside": "Mülkün dışına mobilya yerleştiremezsin.",
     "property_taken": "Bu mülk artık müsait değil.",
     "rent_paid": "$%s kira ödedin: %s. Sonraki kira %s saat sonra alınacak.",
-    "invalid_price": "Fiyat veya kira aralığı geçersiz."
+    "invalid_price": "Fiyat veya kira aralığı geçersiz.",
+    "not_enough_rent": "%s kirasını ödemek için yeterli paran yok",
+    "cannot_afford_rent": "Mülkü kiralamak için yeterli paran yok.",
+    "rent_started": "Artık %s mülkünü kiralıyorsun",
+    "rent_stopped": "%s için kira sözleşmeni sonlandırdın",
+    "cannot_afford_purchase": "Mülkü satın almak için yeterli paran yok.",
+    "purchased": "%s mülkünü $%s karşılığında satın aldın",
+    "not_realtor": "Emlakçı değilsin",
+    "invalid_garage": "Geçersiz garaj konumu."
   },
   "alert": {
     "give_keys": "Bu kişiye anahtar vermek istiyor musun?",

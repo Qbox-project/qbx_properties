@@ -8,7 +8,15 @@
         "furniture_outside": "Du kannst keine Möbel außerhalb des Objekts platzieren.",
         "property_taken": "Dieses Objekt ist nicht mehr verfügbar.",
         "rent_paid": "Du hast $%s Miete für %s bezahlt. Die nächste Miete ist in %s Stunde(n) fällig.",
-        "invalid_price": "Der Preis oder das Mietintervall ist ungültig."
+        "invalid_price": "Der Preis oder das Mietintervall ist ungültig.",
+        "not_enough_rent": "Nicht genug Geld, um die Miete für %s zu bezahlen",
+        "cannot_afford_rent": "Nicht genug Geld, um das Objekt zu mieten.",
+        "rent_started": "Du mietest jetzt %s",
+        "rent_stopped": "Du hast deinen Mietvertrag für %s beendet",
+        "cannot_afford_purchase": "Nicht genug Geld, um das Objekt zu kaufen.",
+        "purchased": "Du hast %s für $%s gekauft",
+        "not_realtor": "Du bist kein Immobilienmakler",
+        "invalid_garage": "Ungültiger Standort für die Garage."
     },
     "alert": {
         "give_keys": "Schlüssel an diese Person übergeben?",

@@ -8,7 +8,15 @@
         "furniture_outside": "物件の外に家具を置くことはできません。",
         "property_taken": "この物件はもう利用できません。",
         "rent_paid": "家賃 $%s を支払いました（%s）。次の家賃は %s 時間後です。",
-        "invalid_price": "価格または家賃間隔が正しくありません。"
+        "invalid_price": "価格または家賃間隔が正しくありません。",
+        "not_enough_rent": "%s の家賃を支払うお金が足りません",
+        "cannot_afford_rent": "物件を借りるお金が足りません。",
+        "rent_started": "%s を借りました",
+        "rent_stopped": "%s の賃貸契約を終了しました",
+        "cannot_afford_purchase": "物件を購入するお金が足りません。",
+        "purchased": "%s を $%s で購入しました",
+        "not_realtor": "あなたは不動産業者ではありません",
+        "invalid_garage": "ガレージの場所が正しくありません。"
     },
     "alert": {
         "give_keys": "この人物に鍵を渡しますか？",
