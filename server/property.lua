@@ -241,6 +241,14 @@ end)
 RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
     local playerSource = source --[[@as number]]
     spawnedAt[playerSource] = spawnedAt[playerSource] or os.time()
+
+    Wait(10000) -- Changing metadata saves the player, which too early stores the health of the character preview
+    if not spawnedAt[playerSource] or enteredProperty[playerSource] then return end
+
+    local player = exports.qbx_core:GetPlayer(playerSource)
+    if not player or not player.PlayerData.metadata.currentPropertyId then return end
+
+    player.Functions.SetMetaData('currentPropertyId', nil)
 end)
 
 lib.callback.register('qbx_properties:callback:loadProperties', function()
