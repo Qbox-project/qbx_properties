@@ -5,7 +5,8 @@
         "keyholder": " a été ajouté comme détenteur de clé.",
         "added_as_keyholder": "Vous avez été ajouté comme détenteur de clé.",
         "removed_as_keyholder": " a été retiré comme détenteur de clé.",
-        "furniture_outside": "Vous ne pouvez pas placer de meubles en dehors de la propriété."
+        "furniture_outside": "Vous ne pouvez pas placer de meubles en dehors de la propriété.",
+        "property_taken": "Cette propriété n'est plus disponible."
     },
     "alert": {
         "give_keys": "Donner les clés à cette personne ?",

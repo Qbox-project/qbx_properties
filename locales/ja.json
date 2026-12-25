@@ -5,7 +5,8 @@
         "keyholder": " がキーホルダーとして追加されました。",
         "added_as_keyholder": "あなたはキーホルダーとして追加されました。",
         "removed_as_keyholder": " がキーホルダーから削除されました。",
-        "furniture_outside": "物件の外に家具を置くことはできません。"
+        "furniture_outside": "物件の外に家具を置くことはできません。",
+        "property_taken": "この物件はもう利用できません。"
     },
     "alert": {
         "give_keys": "この人物に鍵を渡しますか？",

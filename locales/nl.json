@@ -5,7 +5,8 @@
         "keyholder": " is teogevoegd als sleutelhouder.",
         "added_as_keyholder": "Je bent toegevoegd als sleutelhouder.",
         "removed_as_keyholder": " is verwijderd als sleutelhouder.",
-        "furniture_outside": "Je kunt geen meubels buiten de woning plaatsen."
+        "furniture_outside": "Je kunt geen meubels buiten de woning plaatsen.",
+        "property_taken": "Dit vastgoed is niet meer beschikbaar."
     },
     "alert": {
         "give_keys": "Geef sleutels aan deze persoon?",

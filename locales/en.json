@@ -5,7 +5,8 @@
         "keyholder": " has been added as a keyholder.",
         "added_as_keyholder": "You have been added as a keyholder.",
         "removed_as_keyholder": " has been removed as a keyholder.",
-        "furniture_outside": "You can't place furniture outside of the property."
+        "furniture_outside": "You can't place furniture outside of the property.",
+        "property_taken": "This property is no longer available."
     },
     "alert": {
         "give_keys": "Give keys to this person?",

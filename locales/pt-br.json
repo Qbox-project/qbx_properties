@@ -5,7 +5,8 @@
         "keyholder": " foi adicionado como um portador de chave.",
         "added_as_keyholder": "Você foi adicionado como um portador de chave.",
         "removed_as_keyholder": " foi removido como um portador de chave.",
-        "furniture_outside": "Você não pode colocar móveis fora da propriedade."
+        "furniture_outside": "Você não pode colocar móveis fora da propriedade.",
+        "property_taken": "Esta propriedade não está mais disponível."
     },
     "alert": {
         "give_keys": "Dar chaves a esta pessoa?",
