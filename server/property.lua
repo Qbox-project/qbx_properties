@@ -564,6 +564,8 @@ RegisterNetEvent('qbx_properties:server:letRingerIn', function(visitorCid)
 end)
 
 RegisterNetEvent('qbx_properties:server:addKeyholder', function(keyholderCid)
+    if type(keyholderCid) ~= 'string' then return end
+
     local playerSource = source --[[@as number]]
     local owner = exports.qbx_core:GetPlayer(playerSource)
     local propertyId = enteredProperty[playerSource]
@@ -588,6 +590,8 @@ RegisterNetEvent('qbx_properties:server:addKeyholder', function(keyholderCid)
 end)
 
 RegisterNetEvent('qbx_properties:server:removeKeyholder', function(keyholderCid)
+    if type(keyholderCid) ~= 'string' then return end
+
     local playerSource = source --[[@as number]]
     local owner = exports.qbx_core:GetPlayer(playerSource)
     local propertyId = enteredProperty[playerSource]
