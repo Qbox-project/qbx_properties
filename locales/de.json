@@ -6,7 +6,8 @@
         "added_as_keyholder": "Du wurdest als Schlüsselinhaber hinzugefügt.",
         "removed_as_keyholder": " wurde als Schlüsselinhaber entfernt.",
         "furniture_outside": "Du kannst keine Möbel außerhalb des Objekts platzieren.",
-        "property_taken": "Dieses Objekt ist nicht mehr verfügbar."
+        "property_taken": "Dieses Objekt ist nicht mehr verfügbar.",
+        "rent_paid": "Du hast $%s Miete für %s bezahlt. Die nächste Miete ist in %s Stunde(n) fällig."
     },
     "alert": {
         "give_keys": "Schlüssel an diese Person übergeben?",
@@ -20,7 +21,8 @@
         "price_description": "Der Kaufpreis oder der abgezogene Mietpreis",
         "rent_interval": "Mietintervall",
         "rent_interval_description": "Der Intervall, in dem die Miete in Stunden abgezogen wird (macht das Objekt vermietbar statt käuflich)",
-        "add_garage": "Garage hinzufügen"
+        "add_garage": "Garage hinzufügen",
+        "rent_property": "%s für $%s mieten? Du zahlst die erste Miete sofort und danach alle %s Stunde(n)."
     },
     "menu": {
         "add_keyholder": "Schlüsselinhaber hinzufügen",

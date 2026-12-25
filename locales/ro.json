@@ -6,7 +6,8 @@
         "added_as_keyholder": "Ai fost adăugat ca deținător de chei.",
         "removed_as_keyholder": " a fost eliminat ca deținător de chei.",
         "furniture_outside": "Nu poți plasa mobilă în afara proprietății.",
-        "property_taken": "Această proprietate nu mai este disponibilă."
+        "property_taken": "Această proprietate nu mai este disponibilă.",
+        "rent_paid": "Ai plătit $%s chirie pentru %s. Următoarea chirie este scadentă în %s oră/ore."
     },
     "alert": {
         "give_keys": "Dorești să dai cheile acestei persoane?",
@@ -20,7 +21,8 @@
         "price_description": "Prețul de achiziție sau prețul dedus pentru chirie",
         "rent_interval": "Interval chirie",
         "rent_interval_description": "Intervalul în care chiria va fi dedusă, în ore (face proprietatea închiriabilă în loc de achiziționabilă)",
-        "add_garage": "Adaugă garaj"
+        "add_garage": "Adaugă garaj",
+        "rent_property": "Închiriezi %s pentru $%s? Plătești prima chirie imediat, apoi la fiecare %s oră/ore."
     },
     "menu": {
         "add_keyholder": "Adaugă deținător de chei",

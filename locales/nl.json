@@ -6,7 +6,8 @@
         "added_as_keyholder": "Je bent toegevoegd als sleutelhouder.",
         "removed_as_keyholder": " is verwijderd als sleutelhouder.",
         "furniture_outside": "Je kunt geen meubels buiten de woning plaatsen.",
-        "property_taken": "Dit vastgoed is niet meer beschikbaar."
+        "property_taken": "Dit vastgoed is niet meer beschikbaar.",
+        "rent_paid": "Je hebt $%s huur betaald voor %s. De volgende huur wordt over %s uur afgeschreven."
     },
     "alert": {
         "give_keys": "Geef sleutels aan deze persoon?",
@@ -20,7 +21,8 @@
         "price_description": "De koopprijs of de prijs voor het afschrijven van huur.",
         "rent_interval": "Huur interval",
         "rent_interval_description": "Het interval waarin huur wordt afgeschreven in uren (maakt het vastgoed huurbaar in plaats van koopbaar)",
-        "add_garage": "Garage toevoegen"
+        "add_garage": "Garage toevoegen",
+        "rent_property": "%s huren voor $%s? Je betaalt de eerste huur meteen en daarna elke %s uur."
     },
     "menu": {
         "add_keyholder": "Sleutelhouder Toevoegen",

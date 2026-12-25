@@ -6,7 +6,8 @@
         "added_as_keyholder": "Vous avez été ajouté comme détenteur de clé.",
         "removed_as_keyholder": " a été retiré comme détenteur de clé.",
         "furniture_outside": "Vous ne pouvez pas placer de meubles en dehors de la propriété.",
-        "property_taken": "Cette propriété n'est plus disponible."
+        "property_taken": "Cette propriété n'est plus disponible.",
+        "rent_paid": "Vous avez payé $%s de loyer pour %s. Le prochain loyer est dû dans %s heure(s)."
     },
     "alert": {
         "give_keys": "Donner les clés à cette personne ?",
@@ -20,7 +21,8 @@
         "price_description": "Le prix d'achat ou le montant déduit pour le loyer",
         "rent_interval": "Intervalle de loyer",
         "rent_interval_description": "L'intervalle en heures pendant lequel le loyer sera déduit (rend la propriété louable au lieu d'achetable)",
-        "add_garage": "Ajouter un garage"
+        "add_garage": "Ajouter un garage",
+        "rent_property": "Louer %s pour $%s ? Vous payez le premier loyer immédiatement, puis toutes les %s heure(s)."
     },
     "menu": {
         "add_keyholder": "Ajouter un détenteur de clé",

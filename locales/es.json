@@ -6,7 +6,8 @@
         "added_as_keyholder": "Has sido agregado como titular de llaves.",
         "removed_as_keyholder": " ha sido removido como titular de llaves.",
         "furniture_outside": "No puedes colocar muebles fuera de la propiedad.",
-        "property_taken": "Esta propiedad ya no está disponible."
+        "property_taken": "Esta propiedad ya no está disponible.",
+        "rent_paid": "Pagaste $%s de alquiler por %s. El próximo pago vence en %s hora(s)."
     },
     "alert": {
         "give_keys": "¿Dar llaves a esta persona?",
@@ -20,7 +21,8 @@
         "price_description": "El precio de compra o el precio deducido por alquiler",
         "rent_interval": "Intervalo de Alquiler",
         "rent_interval_description": "El intervalo en el cual se deducirá el alquiler en horas (convierte la propiedad en alquilable en lugar de comprable)",
-        "add_garage": "Añadir garaje"
+        "add_garage": "Añadir garaje",
+        "rent_property": "¿Alquilar %s por $%s? Pagas el primer alquiler ahora mismo y después cada %s hora(s)."
     },
     "menu": {
         "add_keyholder": "Agregar Titular de Llaves",

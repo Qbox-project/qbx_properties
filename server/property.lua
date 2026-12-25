@@ -6,6 +6,7 @@ local enteredProperty = {}
 local insideProperty = {}
 local citizenid = {}
 local ring = {}
+local hasRentDue ---@type boolean? nil until the start has checked the column
 local misplacedExit = vec3(-1452.25, -522.89, 56.93) -- Saved for Richard Majestic until 2025-09-07, stands in Del Perro Heights
 
 exports.ox_inventory:registerHook('openInventory', function(payload)
@@ -597,18 +598,34 @@ local function pay(playerSource, citizenId, price, accounts, reason)
     return false
 end
 
+---@param rentInterval integer hours
+---@return integer timestamp
+local function getNextRentDue(rentInterval)
+    return os.time() + math.max(rentInterval, 1) * 3600
+end
+
+---@param rentDue? integer
+---@return string assignment empty if the column could not be added
+local function getRentDueAssignment(rentDue)
+    while hasRentDue == nil do Wait(100) end
+
+    return hasRentDue and string.format(', rent_due = %s', rentDue or 'NULL') or ''
+end
+
 ---@param citizenId string
 ---@param property { id: integer, rent_interval?: integer }
 ---@return boolean success false if somebody else was faster
 local function claimProperty(citizenId, property)
-    return MySQL.update.await('UPDATE properties SET owner = ?, keyholders = JSON_OBJECT() WHERE id = ? AND owner IS NULL AND rent_interval <=> ?', {citizenId, property.id, property.rent_interval}) == 1
+    local rentDue = getRentDueAssignment(property.rent_interval and getNextRentDue(property.rent_interval))
+    return MySQL.update.await(string.format('UPDATE properties SET owner = ?, keyholders = JSON_OBJECT()%s WHERE id = ? AND owner IS NULL AND rent_interval <=> ?', rentDue), {citizenId, property.id, property.rent_interval}) == 1
 end
 
 ---@param propertyId integer
 ---@param tenant string
 ---@return boolean success false if the property was not rented by the tenant anymore
 local function endRental(propertyId, tenant)
-    if MySQL.update.await('UPDATE properties SET owner = NULL, keyholders = JSON_OBJECT() WHERE id = ? AND owner = ? AND rent_interval IS NOT NULL', {propertyId, tenant}) ~= 1 then return false end
+    local query = string.format('UPDATE properties SET owner = NULL, keyholders = JSON_OBJECT()%s WHERE id = ? AND owner = ? AND rent_interval IS NOT NULL', getRentDueAssignment())
+    if MySQL.update.await(query, {propertyId, tenant}) ~= 1 then return false end
 
     local player = exports.qbx_core:GetPlayerByCitizenId(tenant)
     if player then TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', player.PlayerData.source) end
@@ -660,32 +677,44 @@ local function takeRent(property)
     return paid
 end
 
-local function startRentThread(propertyId)
-    CreateThread(function()
-        local tenant
-        while true do
-            local paid
-            local success, property = pcall(MySQL.single.await, 'SELECT id, owner, price, rent_interval, property_name FROM properties WHERE id = ?', {propertyId})
-            local message = property
-            if success then
-                if not property or not property.owner then return end
-                tenant = property.owner
-                success, paid = pcall(takeRent, property)
-                message = paid
-            end
+---@param property { id: integer, owner: string, price: integer, rent_interval: integer, rent_due: integer, property_name: string }
+local function collectRent(property)
+    local rentDue = getNextRentDue(property.rent_interval)
+    -- Moved before the payment, so a tenant can never pay twice when the server stops in between
+    local isDue = MySQL.update.await('UPDATE properties SET rent_due = ? WHERE id = ? AND owner = ? AND rent_due = ?', {rentDue, property.id, property.owner, property.rent_due}) == 1
+    if not isDue then return end
 
-            if not success then
-                lib.print.error(string.format('Could not collect the rent for property id %s, trying again in a minute: %s', propertyId, message))
-                Wait(60000)
-            elseif paid then
-                Wait(property.rent_interval * 3600000)
-            else
-                break
-            end
+    local success, paid = pcall(takeRent, property)
+    if not success then
+        MySQL.update.await('UPDATE properties SET rent_due = ? WHERE id = ? AND owner = ? AND rent_due = ?', {property.rent_due, property.id, property.owner, rentDue})
+        error(paid, 0)
+    end
+
+    if not paid then
+        endRental(property.id, property.owner)
+        return
+    end
+
+    local player = exports.qbx_core:GetPlayerByCitizenId(property.owner)
+    if not player then return end
+
+    exports.qbx_core:Save(player.PlayerData.source)
+    exports.qbx_core:Notify(player.PlayerData.source, locale('notify.rent_paid', property.price, property.property_name, property.rent_interval))
+end
+
+local function collectDueRents()
+    local success, properties = pcall(MySQL.query.await, 'SELECT id, owner, price, rent_interval, rent_due, property_name FROM properties WHERE owner IS NOT NULL AND rent_interval IS NOT NULL AND rent_due <= ?', {os.time()})
+    if not success then
+        lib.print.error(string.format('Could not check which rents are due, trying again in a minute: %s', properties))
+        return
+    end
+
+    for i = 1, #properties do
+        local collected, message = pcall(collectRent, properties[i])
+        if not collected then
+            lib.print.error(string.format('Could not collect the rent for property id %s, trying again in a minute: %s', properties[i].id, message))
         end
-
-        endRental(propertyId, tenant)
-    end)
+    end
 end
 
 RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
@@ -696,28 +725,37 @@ RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
     local player = exports.qbx_core:GetPlayer(playerSource)
     if not player then return end
 
+    local citizenId = player.PlayerData.citizenid
     if not canPay(player, property.price, {'bank'}) then
         exports.qbx_core:Notify(playerSource, 'Not enough money to rent property.', 'error')
         return
     end
 
-    if not claimProperty(player.PlayerData.citizenid, property) then
+    if not claimProperty(citizenId, property) then
         exports.qbx_core:Notify(playerSource, locale('notify.property_taken'), 'error')
         return
     end
+
+    if not pay(playerSource, citizenId, property.price, {'bank'}, string.format('Rent for %s', property.property_name)) then
+        endRental(property.id, citizenId)
+        exports.qbx_core:Notify(playerSource, 'Not enough money to rent property.', 'error')
+        return
+    end
+
+    exports.qbx_core:Save(playerSource)
 
     if property.garage then
         registerGarage(property)
     end
 
     exports.qbx_core:Notify(playerSource, string.format('Successfully started renting %s', property.property_name), 'success')
+    exports.qbx_core:Notify(playerSource, locale('notify.rent_paid', property.price, property.property_name, property.rent_interval))
     TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
-    startRentThread()
 
     logger.log({
         source = playerSource,
         event = 'qbx_properties:server:rentProperty',
-        message = locale('logs.rent_property', player.PlayerData.citizenid, property.id),
+        message = locale('logs.rent_property', citizenId, property.id),
         webhook = config.discordWebhook
     })
 end)
@@ -764,18 +802,62 @@ RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)
     })
 end)
 
+---@param file string
+---@return string? message reason of the database if it failed
+local function runSqlFile(file)
+    local success, message = pcall(MySQL.query.await, LoadResourceFile(cache.resource, file))
+    if not success then return tostring(message):match('[^\n]+%s*$') end
+end
+
+---@param column string
+---@return boolean
+local function hasColumn(column)
+    while true do
+        local success, result = pcall(MySQL.scalar.await, "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'properties' AND COLUMN_NAME = ?", {column})
+        if success then return result ~= nil end
+
+        Wait(5000)
+    end
+end
+
+---@param column string
+---@param file string
+---@return boolean success
+local function addColumn(column, file)
+    if hasColumn(column) then return true end
+
+    local message = runSqlFile(file)
+    if hasColumn(column) then return true end
+
+    lib.print.error(string.format('The column %s is missing in the table properties and could not be added. Run %s on your database with a user who may alter tables, then restart %s. %s', column, file, cache.resource, message))
+    return false
+end
+
 Citizen.CreateThreadNow(function()
-    local sql1 = LoadResourceFile(cache.resource, 'property.sql')
-    local sql2 = LoadResourceFile(cache.resource, 'decorations.sql')
-    local sql3 = LoadResourceFile(cache.resource, 'property_garages.sql')
+    MySQL.ready.await()
 
-    MySQL.query.await(sql1)
-    MySQL.query.await(sql2)
-    MySQL.query.await(sql3)
+    for _, file in ipairs({ 'property.sql', 'decorations.sql' }) do
+        local message = runSqlFile(file)
+        if message then lib.print.warn(string.format('Could not run %s: %s', file, message)) end
+    end
 
-    local properties = MySQL.query.await('SELECT id FROM properties WHERE owner IS NOT NULL AND rent_interval IS NOT NULL')
-    for i = 1, #properties do
-        startRentThread(properties[i].id)
+    addColumn('garage', 'property_garages.sql')
+    hasRentDue = addColumn('rent_due', 'property_rent.sql')
+
+    if hasRentDue then
+        CreateThread(function()
+            -- Tenants from before rent_due existed paid when the resource last started
+            while not pcall(MySQL.update.await, 'UPDATE properties SET rent_due = ? + GREATEST(rent_interval, 1) * 3600 WHERE owner IS NOT NULL AND rent_interval IS NOT NULL AND rent_due IS NULL', {os.time()}) do
+                Wait(60000)
+            end
+
+            while true do
+                collectDueRents()
+                Wait(60000)
+            end
+        end)
+    else
+        lib.print.error('Until then tenants only pay the first rent.')
     end
 
     -- Rentals that ended without payment used to keep their key holders
