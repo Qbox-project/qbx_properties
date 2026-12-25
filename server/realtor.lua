@@ -18,12 +18,20 @@ local function toAmount(value)
     return amount and amount >= 1 and amount <= 2147483647 and amount or nil
 end
 
+---@param value any
+---@param vectorType 'vector3' | 'vector4'
+---@return boolean
+local function isVector(value, vectorType)
+    return type(value) == vectorType and #value < 100000.0
+end
+
 RegisterNetEvent('qbx_properties:server:createProperty', function(interiorIndex, data, propertyCoords, garageCoords)
     local playerSource = source --[[@as number]]
     local player = exports.qbx_core:GetPlayer(playerSource)
     local playerCoords = GetEntityCoords(GetPlayerPed(playerSource))
 
     if player.PlayerData.job.name ~= 'realestate' then return end
+    if type(data[1]) ~= 'string' or not isVector(propertyCoords, 'vector3') or garageCoords and not isVector(garageCoords, 'vector4') then return end
     if not garageCoords and #(playerCoords - propertyCoords) > 5.0 then return end
     if garageCoords and #(playerCoords - garageCoords.xyz) > 5.0 then return end
 
