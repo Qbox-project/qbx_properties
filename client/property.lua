@@ -2,6 +2,7 @@ local sharedConfig = require 'config.shared'
 local clientConfig = require 'config.client'
 local interiorShell
 DecorationObjects = {}
+local placements = {} -- Newest placement of each piece of furniture, older ones are not created after their model has loaded
 local properties = {}
 local isPropertyRental = false
 local interactions
@@ -304,16 +305,20 @@ end)
 
 RegisterNetEvent('qbx_properties:client:loadDecorations', function(decorations)
     local visit = exitCount
+    for i = 1, #decorations do placements[decorations[i].id] = decorations[i] end
+
     for i = 1, #decorations do
         local decoration = decorations[i]
         local success, message = pcall(lib.requestModel, decoration.model, 5000)
         if visit ~= exitCount then return SetModelAsNoLongerNeeded(decoration.model) end
 
-        if success then
+        if success and placements[decoration.id] == decoration then
             DecorationObjects[decoration.id] = CreateObjectNoOffset(decoration.model, decoration.coords.x, decoration.coords.y, decoration.coords.z, false, false, false)
             SetEntityCollision(DecorationObjects[decoration.id], true, true)
             FreezeEntityPosition(DecorationObjects[decoration.id], true)
             SetEntityRotation(DecorationObjects[decoration.id], decoration.rotation.x, decoration.rotation.y, decoration.rotation.z, 2, false)
+            SetModelAsNoLongerNeeded(decoration.model)
+        elseif success then
             SetModelAsNoLongerNeeded(decoration.model)
         else
             lib.print.warn(message)
@@ -322,10 +327,12 @@ RegisterNetEvent('qbx_properties:client:loadDecorations', function(decorations)
 end)
 
 RegisterNetEvent('qbx_properties:client:addDecoration', function(id, hash, coords, rotation)
-    local visit = exitCount
+    local placement = { coords = coords, rotation = rotation }
+    placements[id] = placement
     lib.requestModel(hash, 5000)
-    if visit ~= exitCount then return SetModelAsNoLongerNeeded(hash) end
+    if placements[id] ~= placement then return SetModelAsNoLongerNeeded(hash) end
 
+    if DoesEntityExist(DecorationObjects[id]) then DeleteEntity(DecorationObjects[id]) end
     DecorationObjects[id] = CreateObjectNoOffset(hash, coords.x, coords.y, coords.z, false, false, false)
     FreezeEntityPosition(DecorationObjects[id], true)
     SetEntityRotation(DecorationObjects[id], rotation.x, rotation.y, rotation.z, 2, false)
@@ -335,6 +342,7 @@ end)
 RegisterNetEvent('qbx_properties:client:removeDecoration', function(objectId)
     if DoesEntityExist(DecorationObjects[objectId]) then DeleteEntity(DecorationObjects[objectId]) end
     DecorationObjects[objectId] = nil
+    placements[objectId] = nil
 end)
 
 RegisterNetEvent('qbx_properties:client:unloadProperty', function()
@@ -346,6 +354,7 @@ RegisterNetEvent('qbx_properties:client:unloadProperty', function()
     end
     interiorShell = nil
     DecorationObjects = {}
+    placements = {}
 end)
 
 local function singlePropertyMenu(property, noBackMenu)
