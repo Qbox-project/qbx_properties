@@ -300,6 +300,11 @@ end)
 
 lib.callback.register('qbx_properties:callback:requestRingers', function(source)
     local propertyId = enteredProperty[source]
+    local result = MySQL.single.await('SELECT owner FROM properties WHERE id = ?', {propertyId})
+    local owner = exports.qbx_core:GetPlayer(source)
+
+    if not result or not owner or owner.PlayerData.citizenid ~= result.owner then return end
+
     local players = ring[propertyId] or {}
     local ringers = {}
     for i = 1, #players do
