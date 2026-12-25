@@ -190,20 +190,38 @@ lib.callback.register('qbx_properties:callback:requestOwnedProperties', function
     return properties
 end)
 
-lib.callback.register('qbx_properties:callback:requestProperties', function(_, propertyCoords)
-    return MySQL.query.await('SELECT property_name, owner, id, price, rent_interval, keyholders FROM properties WHERE coords = ?', {json.encode(propertyCoords)})
+---@param citizenId string
+---@param property { owner?: string, keyholders: string }
+---@return boolean
+local function isResident(citizenId, property)
+    return citizenId == property.owner or lib.table.contains(json.decode(property.keyholders), citizenId)
+end
+
+lib.callback.register('qbx_properties:callback:requestProperties', function(source, propertyCoords)
+    local player = exports.qbx_core:GetPlayer(source)
+    if not player then return {} end
+
+    local result = MySQL.query.await('SELECT property_name, owner, id, price, rent_interval, keyholders FROM properties WHERE coords = ?', {json.encode(propertyCoords)})
+    local properties = {}
+    for i = 1, #result do
+        local property = result[i]
+        properties[i] = {
+            id = property.id,
+            property_name = property.property_name,
+            price = property.price,
+            rent_interval = property.rent_interval,
+            isOwned = property.owner ~= nil,
+            hasAccess = isResident(player.PlayerData.citizenid, property)
+        }
+    end
+
+    return properties
 end)
 
 local function hasAccess(citizenId, propertyId)
     local property = MySQL.single.await('SELECT owner, keyholders FROM properties WHERE id = ?', {propertyId})
-    if citizenId == property.owner then return true end
 
-    local keyholders = json.decode(property.keyholders)
-    for i = 1, #keyholders do
-        if citizenId == keyholders[i] then return true end
-    end
-
-    return false
+    return property ~= nil and isResident(citizenId, property)
 end
 
 RegisterNetEvent('qbx_properties:server:enterProperty', function(data)

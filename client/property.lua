@@ -334,7 +334,7 @@ end)
 
 local function singlePropertyMenu(property, noBackMenu)
     local options = {}
-    if QBX.PlayerData.citizenid == property.owner or lib.table.contains(json.decode(property.keyholders), QBX.PlayerData.citizenid) then
+    if property.hasAccess then
         options[#options + 1] = {
             title = locale('menu.enter'),
             icon = 'cog',
@@ -346,7 +346,7 @@ local function singlePropertyMenu(property, noBackMenu)
             serverEvent = 'qbx_properties:server:enterProperty',
             args = { id = property.id }
         }
-    elseif property.owner == nil then
+    elseif not property.isOwned then
         if property.rent_interval then
             options[#options + 1] = {
                 title = 'Rent',
@@ -415,16 +415,7 @@ local function propertyMenu(propertyList, owned)
         }
     }
     for i = 1, #propertyList do
-        if owned and propertyList[i].owner == QBX.PlayerData.citizenid or lib.table.contains(json.decode(propertyList[i].keyholders), QBX.PlayerData.citizenid) then
-            options[#options + 1] = {
-                title = propertyList[i].property_name,
-                icon = 'home',
-                arrow = true,
-                onSelect = function()
-                    singlePropertyMenu(propertyList[i])
-                end
-            }
-        elseif not owned then
+        if propertyList[i].hasAccess or not owned then
             options[#options + 1] = {
                 title = propertyList[i].property_name,
                 icon = 'home',
