@@ -459,7 +459,10 @@ end
 
 CreateThread(function()
     drawBlips({})
-    if LocalPlayer.state.isLoggedIn then CreateThread(refreshOwnedBlips) end
+    if LocalPlayer.state.isLoggedIn then
+        CreateThread(refreshOwnedBlips)
+        TriggerServerEvent('qbx_properties:server:clientRestarted')
+    end
 
     properties = lib.callback.await('qbx_properties:callback:loadProperties')
     while true do
