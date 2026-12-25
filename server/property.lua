@@ -29,18 +29,42 @@ local function getInteriorOrigin(property)
     return CalculateOffsetCoords(json.decode(property.coords), vec3(0.0, 0.0, 0.0)).xyz
 end
 
----@return vector3 coords, vector3 rotation
+---@param value any
+---@return vector3? vector nil if the value cannot be used as one
+local function toVector(value)
+    if type(value) ~= 'vector3' and type(value) ~= 'table' then return end
+    if type(value.x) ~= 'number' or type(value.y) ~= 'number' or type(value.z) ~= 'number' then return end
+
+    local vector = vec3(value.x, value.y, value.z)
+    return #vector < 100000.0 and vector or nil
+end
+
+---@param model any
+---@return boolean
+local function isFurniture(model)
+    for _, category in pairs(require 'config.client'.furniture) do
+        for i = 1, #category do
+            if category[i].object == model then return true end
+        end
+    end
+
+    return false
+end
+
+---@return vector3? coords nil if the furniture cannot be placed
+---@return vector3? rotation
 local function decodeDecoration(decoration, origin)
     local saved = json.decode(decoration.coords)
-    local rotation = json.decode(decoration.rotation)
-    local coords = vec3(saved.x, saved.y, saved.z)
+    local rotation = toVector(json.decode(decoration.rotation)) or vec3(0.0, 0.0, 0.0)
+    local coords = toVector(saved)
+    if not coords then return end
 
     -- Furniture in shells used to be saved with world coordinates and without the offset mark
     if saved.offset or #(coords - origin) >= #coords then
         coords = origin + coords
     end
 
-    return coords, vec3(rotation.x, rotation.y, rotation.z)
+    return coords, rotation
 end
 
 local function isNearInterior(property, origin, coords)
@@ -102,10 +126,13 @@ function EnterProperty(playerSource, id, isSpawn)
 
     player.Functions.SetMetaData('currentPropertyId', id)
 
-    local decorations =  MySQL.query.await('SELECT `id`, `model`, `coords`, `rotation` FROM `properties_decorations` WHERE `property_id` = ?', {id})
+    local savedDecorations = MySQL.query.await('SELECT `id`, `model`, `coords`, `rotation` FROM `properties_decorations` WHERE `property_id` = ?', {id})
     local origin = getInteriorOrigin(property)
-    for i = 1, #decorations do
-        decorations[i].coords, decorations[i].rotation = decodeDecoration(decorations[i], origin)
+    local decorations = {}
+    for i = 1, #savedDecorations do
+        local decoration = savedDecorations[i]
+        decoration.coords, decoration.rotation = decodeDecoration(decoration, origin)
+        if decoration.coords then decorations[#decorations + 1] = decoration end
     end
 
     TriggerClientEvent('qbx_properties:client:loadDecorations', playerSource, decorations)
@@ -617,21 +644,28 @@ RegisterNetEvent('qbx_properties:server:stopRenting', function()
     })
 end)
 
-RegisterNetEvent('qbx_properties:server:addDecoration', function(hash, coords, rotation, objectId)
+RegisterNetEvent('qbx_properties:server:addDecoration', function(model, coords, rotation, objectId)
     local playerSource = source --[[@as number]]
     local player = exports.qbx_core:GetPlayer(playerSource)
     local propertyId = enteredProperty[playerSource]
     local property = MySQL.single.await('SELECT owner, property_name, coords, interior, interact_options, stash_options FROM properties WHERE id = ?', {propertyId})
-    if player.PlayerData.citizenid ~= property.owner then return end
+    if not player or not property or player.PlayerData.citizenid ~= property.owner then return end
 
     local origin = getInteriorOrigin(property)
-    local decoration = objectId and MySQL.single.await('SELECT model, coords, rotation FROM properties_decorations WHERE id = ? AND property_id = ?', {objectId, propertyId})
+    local decoration = objectId and MySQL.single.await('SELECT id, model, coords, rotation FROM properties_decorations WHERE id = ? AND property_id = ?', {objectId, propertyId})
     if objectId and not decoration then return end
+    if not decoration and not isFurniture(model) then return end
 
-    if not isNearInterior(property, origin, coords) then
+    if decoration then
+        objectId, model = decoration.id, decoration.model
+    end
+
+    coords, rotation = toVector(coords), toVector(rotation)
+    if not coords or not rotation or not isNearInterior(property, origin, coords) then
         exports.qbx_core:Notify(playerSource, locale('notify.furniture_outside'), 'error')
         if decoration then
-            TriggerClientEvent('qbx_properties:client:addDecoration', playerSource, objectId, decoration.model, decodeDecoration(decoration, origin))
+            local savedCoords, savedRotation = decodeDecoration(decoration, origin)
+            if savedCoords then TriggerClientEvent('qbx_properties:client:addDecoration', playerSource, objectId, model, savedCoords, savedRotation) end
         end
         return
     end
@@ -642,16 +676,16 @@ RegisterNetEvent('qbx_properties:server:addDecoration', function(hash, coords, r
     if objectId then
         lib.triggerClientEvent('qbx_properties:client:removeDecoration', insideProperty[propertyId], objectId)
         MySQL.update.await('UPDATE properties_decorations SET coords = ?, rotation = ? WHERE id = ? AND property_id = ?', { savedCoords, json.encode(rotation), objectId, propertyId })
-        lib.triggerClientEvent('qbx_properties:client:addDecoration', insideProperty[propertyId], objectId, hash, coords, rotation)
+        lib.triggerClientEvent('qbx_properties:client:addDecoration', insideProperty[propertyId], objectId, model, coords, rotation)
     else
-        local id = MySQL.insert.await('INSERT INTO `properties_decorations` (property_id, model, coords, rotation) VALUES (?, ?, ?, ?)', {propertyId, hash, savedCoords, json.encode(rotation)})
-        lib.triggerClientEvent('qbx_properties:client:addDecoration', insideProperty[propertyId], id, hash, coords, rotation)
+        local id = MySQL.insert.await('INSERT INTO `properties_decorations` (property_id, model, coords, rotation) VALUES (?, ?, ?, ?)', {propertyId, model, savedCoords, json.encode(rotation)})
+        lib.triggerClientEvent('qbx_properties:client:addDecoration', insideProperty[propertyId], id, model, coords, rotation)
     end
 
     logger.log({
         source = player.PlayerData.source,
         event = 'qbx_properties:server:addDecoration',
-        message = locale('logs.add_decoration', player.PlayerData.citizenid, hash, propertyId),
+        message = locale('logs.add_decoration', player.PlayerData.citizenid, model, propertyId),
         webhook = config.discordWebhook
     })
 end)
