@@ -5,7 +5,8 @@
         "keyholder": " zostało dodane jako osoba z dostępem.",
         "added_as_keyholder": "Zostano dodanym jako osoba z dostępem.",
         "removed_as_keyholder": " zostało usunięte jako osoba z dostępem.",
-        "furniture_outside": "Nie możesz umieszczać mebli poza nieruchomością."
+        "furniture_outside": "Nie możesz umieszczać mebli poza nieruchomością.",
+        "property_taken": "Ta nieruchomość nie jest już dostępna."
     },
     "alert": {
         "give_keys": "Przekazać dostęp tej osobie?",

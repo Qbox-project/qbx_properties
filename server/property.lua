@@ -531,12 +531,41 @@ local function registerGarages()
     end
 end
 
+---@param playerSource integer
+---@param propertyId integer
+---@return table? property
+local function getPropertyAtDoor(playerSource, propertyId)
+    local property = MySQL.single.await('SELECT id, price, property_name, coords, rent_interval, garage FROM properties WHERE id = ?', {propertyId})
+    if not property then return end
+
+    local coords = json.decode(property.coords)
+    if #(GetEntityCoords(GetPlayerPed(playerSource)) - vec3(coords.x, coords.y, coords.z)) > 8.0 then return end
+
+    return property
+end
+
 ---@param player table
+---@param price integer
+---@param accounts string[]
+---@return boolean
+local function canPay(player, price, accounts)
+    for i = 1, #accounts do
+        if player.PlayerData.money[accounts[i]] >= price then return true end
+    end
+
+    return false
+end
+
+---@param playerSource integer
+---@param citizenId string
 ---@param price integer
 ---@param accounts string[] tried in this order
 ---@param reason string
 ---@return boolean success
-local function pay(player, price, accounts, reason)
+local function pay(playerSource, citizenId, price, accounts, reason)
+    local player = exports.qbx_core:GetPlayer(playerSource)
+    if not player or player.PlayerData.citizenid ~= citizenId then return false end
+
     for i = 1, #accounts do
         if player.PlayerData.money[accounts[i]] >= price and player.Functions.RemoveMoney(accounts[i], price, reason) then
             return true
@@ -544,6 +573,13 @@ local function pay(player, price, accounts, reason)
     end
 
     return false
+end
+
+---@param citizenId string
+---@param property { id: integer, rent_interval?: integer }
+---@return boolean success false if somebody else was faster
+local function claimProperty(citizenId, property)
+    return MySQL.update.await('UPDATE properties SET owner = ?, keyholders = JSON_OBJECT() WHERE id = ? AND owner IS NULL AND rent_interval <=> ?', {citizenId, property.id, property.rent_interval}) == 1
 end
 
 local function startRentThread(propertyId)
@@ -579,62 +615,76 @@ end
 
 RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
     local playerSource = source --[[@as number]]
-    local player = exports.qbx_core:GetPlayer(playerSource)
-    local playerCoords = GetEntityCoords(GetPlayerPed(playerSource))
-    local property = MySQL.single.await('SELECT owner, price, property_name, coords, rent_interval, keyholders, garage FROM properties WHERE id = ?', {propertyId})
-    local propertyCoords = json.decode(property.coords)
-    if #(playerCoords - vec3(propertyCoords.x, propertyCoords.y, propertyCoords.z)) > 8.0 then return end
-    if property.owner then return end
-    if not property.rent_interval then return end
+    local property = getPropertyAtDoor(playerSource, propertyId)
+    if not property or not property.rent_interval then return end
 
-    if player.PlayerData.money.bank < property.price then
+    local player = exports.qbx_core:GetPlayer(playerSource)
+    if not player then return end
+
+    if not canPay(player, property.price, {'bank'}) then
         exports.qbx_core:Notify(playerSource, 'Not enough money to rent property.', 'error')
         return
     end
 
+    if not claimProperty(player.PlayerData.citizenid, property) then
+        exports.qbx_core:Notify(playerSource, locale('notify.property_taken'), 'error')
+        return
+    end
+
     if property.garage then
-        registerGarage(property.property_name, player.PlayerData.citizenid, json.decode(property.keyholders), json.decode(property.garage))
+        registerGarage(property.property_name, player.PlayerData.citizenid, {}, json.decode(property.garage))
     end
 
     exports.qbx_core:Notify(playerSource, string.format('Successfully started renting %s', property.property_name), 'success')
-    MySQL.update.await('UPDATE properties SET owner = ? WHERE id = ?', {player.PlayerData.citizenid, propertyId})
     TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
     startRentThread()
 
     logger.log({
         source = playerSource,
         event = 'qbx_properties:server:rentProperty',
-        message = locale('logs.rent_property', player.PlayerData.citizenid, propertyId),
+        message = locale('logs.rent_property', player.PlayerData.citizenid, property.id),
         webhook = config.discordWebhook
     })
 end)
 
 RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)
     local playerSource = source --[[@as number]]
+    local property = getPropertyAtDoor(playerSource, propertyId)
+    if not property or property.rent_interval then return end
+
     local player = exports.qbx_core:GetPlayer(playerSource)
-    local playerCoords = GetEntityCoords(GetPlayerPed(playerSource))
-    local property = MySQL.single.await('SELECT owner, price, property_name, coords, keyholders, garage FROM properties WHERE id = ?', {propertyId})
-    local propertyCoords = json.decode(property.coords)
+    if not player then return end
 
-    if #(playerCoords - vec3(propertyCoords.x, propertyCoords.y, propertyCoords.z)) > 8.0 or property.owner then return end
-
-    if not pay(player, property.price, {'cash', 'bank'}, string.format('Purchased %s', property.property_name)) then
+    local citizenId = player.PlayerData.citizenid
+    if not canPay(player, property.price, {'cash', 'bank'}) then
         exports.qbx_core:Notify(playerSource, 'Not enough money to purchase property.', 'error')
         return
     end
 
-    if property.garage then
-        registerGarage(property.property_name, player.PlayerData.citizenid, json.decode(property.keyholders), json.decode(property.garage))
+    if not claimProperty(citizenId, property) then
+        exports.qbx_core:Notify(playerSource, locale('notify.property_taken'), 'error')
+        return
     end
 
-    MySQL.update.await('UPDATE properties SET owner = ? WHERE id = ?', {player.PlayerData.citizenid, propertyId})
+    if not pay(playerSource, citizenId, property.price, {'cash', 'bank'}, string.format('Purchased %s', property.property_name)) then
+        MySQL.update.await('UPDATE properties SET owner = NULL WHERE id = ? AND owner = ?', {property.id, citizenId})
+        exports.qbx_core:Notify(playerSource, 'Not enough money to purchase property.', 'error')
+        return
+    end
+
+    exports.qbx_core:Save(playerSource)
+
+    if property.garage then
+        registerGarage(property.property_name, citizenId, {}, json.decode(property.garage))
+    end
+
     TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
     exports.qbx_core:Notify(playerSource, string.format('Successfully purchased %s for $%s', property.property_name, property.price))
 
     logger.log({
         source = playerSource,
         event = 'qbx_properties:server:buyProperty',
-        message = locale('logs.buy_property', player.PlayerData.citizenid, propertyId),
+        message = locale('logs.buy_property', citizenId, property.id),
         webhook = config.discordWebhook
     })
 end)

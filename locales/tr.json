@@ -5,7 +5,8 @@
     "keyholder": " anahtar sahibi olarak eklendi.",
     "added_as_keyholder": "Anahtar sahibi olarak eklendin.",
     "removed_as_keyholder": " anahtar sahibi listesinden çıkarıldı.",
-    "furniture_outside": "Mülkün dışına mobilya yerleştiremezsin."
+    "furniture_outside": "Mülkün dışına mobilya yerleştiremezsin.",
+    "property_taken": "Bu mülk artık müsait değil."
   },
   "alert": {
     "give_keys": "Bu kişiye anahtar vermek istiyor musun?",

@@ -5,7 +5,8 @@
         "keyholder": " er blevet tilføjet som nøgleholder.",
         "added_as_keyholder": "Du er blevet tilføjet som nøgleholder.",
         "removed_as_keyholder": " er blevet fjernet som nøgleholder.",
-        "furniture_outside": "Du kan ikke placere møbler uden for ejendommen."
+        "furniture_outside": "Du kan ikke placere møbler uden for ejendommen.",
+        "property_taken": "Denne ejendom er ikke længere ledig."
     },
     "alert": {
         "give_keys": "Giv nøgler til denne person?",

@@ -5,7 +5,8 @@
         "keyholder": " a fost adăugat ca deținător de chei.",
         "added_as_keyholder": "Ai fost adăugat ca deținător de chei.",
         "removed_as_keyholder": " a fost eliminat ca deținător de chei.",
-        "furniture_outside": "Nu poți plasa mobilă în afara proprietății."
+        "furniture_outside": "Nu poți plasa mobilă în afara proprietății.",
+        "property_taken": "Această proprietate nu mai este disponibilă."
     },
     "alert": {
         "give_keys": "Dorești să dai cheile acestei persoane?",
