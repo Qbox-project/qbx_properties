@@ -7,7 +7,8 @@
         "removed_as_keyholder": " zostało usunięte jako osoba z dostępem.",
         "furniture_outside": "Nie możesz umieszczać mebli poza nieruchomością.",
         "property_taken": "Ta nieruchomość nie jest już dostępna.",
-        "rent_paid": "Zapłacono $%s czynszu za %s. Następny czynsz zostanie pobrany za %s godz."
+        "rent_paid": "Zapłacono $%s czynszu za %s. Następny czynsz zostanie pobrany za %s godz.",
+        "invalid_price": "Cena lub interwał wynajmu jest nieprawidłowy."
     },
     "alert": {
         "give_keys": "Przekazać dostęp tej osobie?",

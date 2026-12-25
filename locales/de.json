@@ -7,7 +7,8 @@
         "removed_as_keyholder": " wurde als Schlüsselinhaber entfernt.",
         "furniture_outside": "Du kannst keine Möbel außerhalb des Objekts platzieren.",
         "property_taken": "Dieses Objekt ist nicht mehr verfügbar.",
-        "rent_paid": "Du hast $%s Miete für %s bezahlt. Die nächste Miete ist in %s Stunde(n) fällig."
+        "rent_paid": "Du hast $%s Miete für %s bezahlt. Die nächste Miete ist in %s Stunde(n) fällig.",
+        "invalid_price": "Der Preis oder das Mietintervall ist ungültig."
     },
     "alert": {
         "give_keys": "Schlüssel an diese Person übergeben?",

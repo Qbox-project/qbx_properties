@@ -7,7 +7,8 @@
         "removed_as_keyholder": " a fost eliminat ca deținător de chei.",
         "furniture_outside": "Nu poți plasa mobilă în afara proprietății.",
         "property_taken": "Această proprietate nu mai este disponibilă.",
-        "rent_paid": "Ai plătit $%s chirie pentru %s. Următoarea chirie este scadentă în %s oră/ore."
+        "rent_paid": "Ai plătit $%s chirie pentru %s. Următoarea chirie este scadentă în %s oră/ore.",
+        "invalid_price": "Prețul sau intervalul chiriei nu este valid."
     },
     "alert": {
         "give_keys": "Dorești să dai cheile acestei persoane?",
