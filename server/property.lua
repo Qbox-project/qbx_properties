@@ -6,6 +6,7 @@ local enteredProperty = {}
 local insideProperty = {}
 local citizenid = {}
 local ring = {}
+local misplacedExit = vec3(-1452.25, -522.89, 56.93) -- Saved for Richard Majestic until 2025-09-07, stands in Del Perro Heights
 
 exports.ox_inventory:registerHook('openInventory', function(payload)
     local propertyId = enteredProperty[payload.source]
@@ -79,7 +80,24 @@ local function isNearInterior(property, origin, coords)
     return false
 end
 
+---@param exit vector4
+---@param decorations { coords: vector3 }[]
+---@return vector4 exit
+local function getExit(property, exit, decorations)
+    local interior = property.interior == 'RichardMajesticApt2' and sharedConfig.interiors.RichardMajesticApt2
+    if not interior or #(vec3(exit.x, exit.y, exit.z) - misplacedExit) > 1.0 then return exit end
+
+    -- Furniture that was placed around the old exit has to stay within reach
+    for i = 1, #decorations do
+        local coords = decorations[i].coords
+        if #(coords - misplacedExit) < #(coords - interior.exit.xyz) then return exit end
+    end
+
+    return interior.exit
+end
+
 function EnterProperty(playerSource, id, isSpawn)
+    local savedDecorations = MySQL.query.await('SELECT `id`, `model`, `coords`, `rotation` FROM `properties_decorations` WHERE `property_id` = ?', {id})
     local property = MySQL.single.await('SELECT * FROM properties WHERE id = ?', {id})
     if not property then return end -- Lua and its stupid need check nil warnings
     local propertyCoords = json.decode(property.coords)
@@ -106,9 +124,18 @@ function EnterProperty(playerSource, id, isSpawn)
         TriggerClientEvent('qbx_properties:client:createInterior', playerSource, tonumber(property.interior), vec3(propertyCoords.x, propertyCoords.y, propertyCoords.z - sharedConfig.shellUndergroundOffset))
     end
 
+    local origin = getInteriorOrigin(property)
+    local decorations = {}
+    for i = 1, #savedDecorations do
+        local decoration = savedDecorations[i]
+        decoration.coords, decoration.rotation = decodeDecoration(decoration, origin)
+        if decoration.coords then decorations[#decorations + 1] = decoration end
+    end
+
     local interactData = json.decode(property.interact_options)
     for i = 1, #interactData do
         local coords = isInteriorShell and CalculateOffsetCoords(propertyCoords, interactData[i].coords) or interactData[i].coords
+        if interactData[i].type == 'exit' then coords = getExit(property, coords, decorations) end
         interactions[#interactions + 1] = {
             type = interactData[i].type,
             coords = vec3(coords.x, coords.y, coords.z)
@@ -125,15 +152,6 @@ function EnterProperty(playerSource, id, isSpawn)
     lib.triggerClientEvent('qbx_properties:client:concealPlayers', insideProperty[id], insideProperty[id])
 
     player.Functions.SetMetaData('currentPropertyId', id)
-
-    local savedDecorations = MySQL.query.await('SELECT `id`, `model`, `coords`, `rotation` FROM `properties_decorations` WHERE `property_id` = ?', {id})
-    local origin = getInteriorOrigin(property)
-    local decorations = {}
-    for i = 1, #savedDecorations do
-        local decoration = savedDecorations[i]
-        decoration.coords, decoration.rotation = decodeDecoration(decoration, origin)
-        if decoration.coords then decorations[#decorations + 1] = decoration end
-    end
 
     TriggerClientEvent('qbx_properties:client:loadDecorations', playerSource, decorations)
 
