@@ -308,14 +308,32 @@ CreateThread(function()
     end
 end)
 
+---@param propertyId integer
+---@param citizenId string
+local function saveEntrance(propertyId, citizenId)
+    local coords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId}).coords)
+    MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(coords.x, coords.y, coords.z, 0.0)), citizenId })
+end
+
+---@param playerSource integer
+local function exitByLogout(playerSource)
+    local propertyId, citizenId = enteredProperty[playerSource], citizenid[playerSource]
+    if not propertyId then return end
+
+    exitProperty(playerSource, true)
+    Wait(500) -- Until then the core saves the position inside
+    exports.qbx_core:GetOfflinePlayer(citizenId) -- Newer versions of the core only answer once their last save is written
+    saveEntrance(propertyId, citizenId)
+end
+
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
     spawnedAt[source], insideBefore[source] = nil, nil
-    exitProperty(source, true)
+    exitByLogout(source)
 end)
 
 -- The core waits after the event above, long enough to finish entering a property
 AddEventHandler('qbx_core:server:playerLoggedOut', function(source)
-    exitProperty(source, true)
+    exitByLogout(source)
 end)
 
 RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
@@ -680,8 +698,7 @@ AddEventHandler('playerDropped', function ()
     end
 
     Wait(50)
-    local coords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId}).coords)
-    MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(coords.x, coords.y, coords.z, 0.0)), citizenId })
+    saveEntrance(propertyId, citizenId)
 end)
 
 local function getGarageName(propertyName)
