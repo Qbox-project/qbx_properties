@@ -18,7 +18,8 @@
         "price": "Preț",
         "price_description": "Prețul de achiziție sau prețul dedus pentru chirie",
         "rent_interval": "Interval chirie",
-        "rent_interval_description": "Intervalul în care chiria va fi dedusă, în ore (face proprietatea închiriabilă în loc de achiziționabilă)"
+        "rent_interval_description": "Intervalul în care chiria va fi dedusă, în ore (face proprietatea închiriabilă în loc de achiziționabilă)",
+        "add_garage": "Adaugă garaj"
     },
     "menu": {
         "add_keyholder": "Adaugă deținător de chei",
@@ -54,5 +55,19 @@
         "clothing": "[E] - Haine | [G] - Outfit-uri",
         "logout": "[E] - Deconectare",
         "view_property": "[E] - Vizualizeaza proprietatea"
+    },
+    "logs": {
+        "create_property": "Se încearcă crearea unei proprietăți.",
+        "property_created": "Proprietatea %s a fost creată cu succes.",
+        "enter_property": "Jucătorul %s a intrat în proprietatea %s.",
+        "exit_property": "Jucătorul %s a ieșit din proprietatea cu id-ul %s.",
+        "apartment_selected": "Jucătorul %s a ales apartamentul %s %s.",
+        "added_keyholder": "%s a fost adăugat ca deținător de chei pentru proprietatea %s.",
+        "removed_keyholder": "%s a fost eliminat ca deținător de chei pentru proprietatea %s.",
+        "rent_property": "Jucătorul %s a închiriat proprietatea %s.",
+        "buy_property": "Jucătorul %s a cumpărat proprietatea %s.",
+        "stop_renting": "Jucătorul %s a încetat să închirieze proprietatea %s.",
+        "add_decoration": "Jucătorul %s a adăugat decorațiunea %s în proprietatea %s.",
+        "remove_decoration": "Jucătorul %s a eliminat decorațiunea %s din proprietatea %s."
     }
 }

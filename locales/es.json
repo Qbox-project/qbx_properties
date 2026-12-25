@@ -18,7 +18,8 @@
         "price": "Precio",
         "price_description": "El precio de compra o el precio deducido por alquiler",
         "rent_interval": "Intervalo de Alquiler",
-        "rent_interval_description": "El intervalo en el cual se deducirá el alquiler en horas (convierte la propiedad en alquilable en lugar de comprable)"
+        "rent_interval_description": "El intervalo en el cual se deducirá el alquiler en horas (convierte la propiedad en alquilable en lugar de comprable)",
+        "add_garage": "Añadir garaje"
     },
     "menu": {
         "add_keyholder": "Agregar Titular de Llaves",
@@ -42,11 +43,31 @@
         "down": "Abajo",
         "submit": "Enter"
     },
+    "keyMappings": {
+        "gizmo_translation": "Cambia al modo de desplazamiento",
+        "gizmo_rotation": "Cambia al modo de rotación",
+        "gizmo_select": "Selecciona el objeto resaltado",
+        "gizmo_local": "Alinea el gizmo con el objeto"
+    },
     "drawtext": {
         "stash": "[E] - Stash",
         "exit": "[E] - Salir | [G] - Gestionar",
         "clothing": "[E] - Ropa | [G] - Atuendos",
         "logout": "[E] - Cerrar Sesión",
         "view_property": "[E] - Ver Propiedad"
+    },
+    "logs": {
+        "create_property": "Intentando crear una propiedad.",
+        "property_created": "Propiedad %s creada correctamente.",
+        "enter_property": "El jugador %s entró en la propiedad %s.",
+        "exit_property": "El jugador %s salió de la propiedad con id %s.",
+        "apartment_selected": "El jugador %s seleccionó el apartamento %s %s.",
+        "added_keyholder": "Se agregó a %s como titular de llaves de la propiedad %s.",
+        "removed_keyholder": "Se quitó a %s como titular de llaves de la propiedad %s.",
+        "rent_property": "El jugador %s alquiló la propiedad %s.",
+        "buy_property": "El jugador %s compró la propiedad %s.",
+        "stop_renting": "El jugador %s dejó de alquilar la propiedad %s.",
+        "add_decoration": "El jugador %s agregó la decoración %s a la propiedad %s.",
+        "remove_decoration": "El jugador %s quitó la decoración %s de la propiedad %s."
     }
 }

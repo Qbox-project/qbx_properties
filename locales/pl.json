@@ -55,5 +55,19 @@
         "clothing": "[E] - Ubrania | [G] - Stroje",
         "logout": "[E] - Wyloguj",
         "view_property": "[E] - Zobacz nieruchomość"
+    },
+    "logs": {
+        "create_property": "Próba utworzenia nieruchomości.",
+        "property_created": "Nieruchomość %s została utworzona.",
+        "enter_property": "Gracz %s wszedł do nieruchomości %s.",
+        "exit_property": "Gracz %s opuścił nieruchomość o id %s.",
+        "apartment_selected": "Gracz %s wybrał mieszkanie %s %s.",
+        "added_keyholder": "Dodano %s jako osobę z dostępem do nieruchomości %s.",
+        "removed_keyholder": "Usunięto %s jako osobę z dostępem do nieruchomości %s.",
+        "rent_property": "Gracz %s wynajął nieruchomość %s.",
+        "buy_property": "Gracz %s kupił nieruchomość %s.",
+        "stop_renting": "Gracz %s zakończył wynajem nieruchomości %s.",
+        "add_decoration": "Gracz %s dodał dekorację %s do nieruchomości %s.",
+        "remove_decoration": "Gracz %s usunął dekorację %s z nieruchomości %s."
     }
 }

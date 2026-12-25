@@ -18,7 +18,8 @@
         "price": "Preis",
         "price_description": "Der Kaufpreis oder der abgezogene Mietpreis",
         "rent_interval": "Mietintervall",
-        "rent_interval_description": "Der Intervall, in dem die Miete in Stunden abgezogen wird (macht das Objekt vermietbar statt käuflich)"
+        "rent_interval_description": "Der Intervall, in dem die Miete in Stunden abgezogen wird (macht das Objekt vermietbar statt käuflich)",
+        "add_garage": "Garage hinzufügen"
     },
     "menu": {
         "add_keyholder": "Schlüsselinhaber hinzufügen",
@@ -54,5 +55,19 @@
         "clothing": "[E] - Kleidung | [G] - Outfits",
         "logout": "[E] - Abmelden",
         "view_property": "[E] - Objekt anzeigen"
+    },
+    "logs": {
+        "create_property": "Es wird versucht, ein Objekt zu erstellen.",
+        "property_created": "Objekt %s wurde erfolgreich erstellt.",
+        "enter_property": "Spieler %s hat das Objekt %s betreten.",
+        "exit_property": "Spieler %s hat das Objekt mit der ID %s verlassen.",
+        "apartment_selected": "Spieler %s hat die Wohnung %s %s ausgewählt.",
+        "added_keyholder": "%s wurde als Schlüsselinhaber für das Objekt %s hinzugefügt.",
+        "removed_keyholder": "%s wurde als Schlüsselinhaber für das Objekt %s entfernt.",
+        "rent_property": "Spieler %s hat das Objekt %s gemietet.",
+        "buy_property": "Spieler %s hat das Objekt %s gekauft.",
+        "stop_renting": "Spieler %s hat die Miete des Objekts %s beendet.",
+        "add_decoration": "Spieler %s hat die Dekoration %s zum Objekt %s hinzugefügt.",
+        "remove_decoration": "Spieler %s hat die Dekoration %s aus dem Objekt %s entfernt."
     }
 }
