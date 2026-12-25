@@ -8,7 +8,15 @@
         "furniture_outside": "Nie możesz umieszczać mebli poza nieruchomością.",
         "property_taken": "Ta nieruchomość nie jest już dostępna.",
         "rent_paid": "Zapłacono $%s czynszu za %s. Następny czynsz zostanie pobrany za %s godz.",
-        "invalid_price": "Cena lub interwał wynajmu jest nieprawidłowy."
+        "invalid_price": "Cena lub interwał wynajmu jest nieprawidłowy.",
+        "not_enough_rent": "Za mało pieniędzy, aby zapłacić czynsz za %s",
+        "cannot_afford_rent": "Za mało pieniędzy, aby wynająć nieruchomość.",
+        "rent_started": "Wynajmujesz teraz %s",
+        "rent_stopped": "Umowa najmu %s została zakończona",
+        "cannot_afford_purchase": "Za mało pieniędzy, aby kupić nieruchomość.",
+        "purchased": "Kupiono %s za $%s",
+        "not_realtor": "Nie jesteś pośrednikiem nieruchomości",
+        "invalid_garage": "Nieprawidłowa lokalizacja garażu."
     },
     "alert": {
         "give_keys": "Przekazać dostęp tej osobie?",

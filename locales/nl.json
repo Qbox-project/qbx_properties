@@ -8,7 +8,15 @@
         "furniture_outside": "Je kunt geen meubels buiten de woning plaatsen.",
         "property_taken": "Dit vastgoed is niet meer beschikbaar.",
         "rent_paid": "Je hebt $%s huur betaald voor %s. De volgende huur wordt over %s uur afgeschreven.",
-        "invalid_price": "De prijs of het huurinterval is ongeldig."
+        "invalid_price": "De prijs of het huurinterval is ongeldig.",
+        "not_enough_rent": "Niet genoeg geld om de huur van %s te betalen",
+        "cannot_afford_rent": "Niet genoeg geld om het vastgoed te huren.",
+        "rent_started": "Je huurt nu %s",
+        "rent_stopped": "Je hebt je huurcontract voor %s beëindigd",
+        "cannot_afford_purchase": "Niet genoeg geld om het vastgoed te kopen.",
+        "purchased": "Je hebt %s gekocht voor $%s",
+        "not_realtor": "Je bent geen makelaar",
+        "invalid_garage": "Ongeldige locatie voor de garage."
     },
     "alert": {
         "give_keys": "Geef sleutels aan deze persoon?",

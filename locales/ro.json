@@ -8,7 +8,15 @@
         "furniture_outside": "Nu poți plasa mobilă în afara proprietății.",
         "property_taken": "Această proprietate nu mai este disponibilă.",
         "rent_paid": "Ai plătit $%s chirie pentru %s. Următoarea chirie este scadentă în %s oră/ore.",
-        "invalid_price": "Prețul sau intervalul chiriei nu este valid."
+        "invalid_price": "Prețul sau intervalul chiriei nu este valid.",
+        "not_enough_rent": "Nu ai destui bani pentru a plăti chiria pentru %s",
+        "cannot_afford_rent": "Nu ai destui bani pentru a închiria proprietatea.",
+        "rent_started": "Acum închiriezi %s",
+        "rent_stopped": "Ai încheiat contractul de închiriere pentru %s",
+        "cannot_afford_purchase": "Nu ai destui bani pentru a cumpăra proprietatea.",
+        "purchased": "Ai cumpărat %s pentru $%s",
+        "not_realtor": "Nu ești agent imobiliar",
+        "invalid_garage": "Locația garajului nu este validă."
     },
     "alert": {
         "give_keys": "Dorești să dai cheile acestei persoane?",

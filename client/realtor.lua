@@ -104,7 +104,7 @@ local function addGaragePoint()
                 end
                 isAddingGarage = false
             else
-                lib.notify({type = 'error', title = 'Error', description = 'Invalid garage location.'})
+                lib.notify({type = 'error', description = locale('notify.invalid_garage')})
             end
         end
 

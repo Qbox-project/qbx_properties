@@ -8,7 +8,15 @@
         "furniture_outside": "Du kan ikke placere møbler uden for ejendommen.",
         "property_taken": "Denne ejendom er ikke længere ledig.",
         "rent_paid": "Du betalte $%s i leje for %s. Næste leje forfalder om %s time(r).",
-        "invalid_price": "Prisen eller lejeintervallet er ikke gyldigt."
+        "invalid_price": "Prisen eller lejeintervallet er ikke gyldigt.",
+        "not_enough_rent": "Ikke nok penge til at betale leje for %s",
+        "cannot_afford_rent": "Ikke nok penge til at leje ejendommen.",
+        "rent_started": "Du lejer nu %s",
+        "rent_stopped": "Du har opsagt din lejekontrakt for %s",
+        "cannot_afford_purchase": "Ikke nok penge til at købe ejendommen.",
+        "purchased": "Du har købt %s for $%s",
+        "not_realtor": "Du er ikke ejendomsmægler",
+        "invalid_garage": "Ugyldig placering af garagen."
     },
     "alert": {
         "give_keys": "Giv nøgler til denne person?",

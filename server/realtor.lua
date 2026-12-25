@@ -6,7 +6,7 @@ lib.addCommand('createproperty', {
 }, function(source)
     local player = exports.qbx_core:GetPlayer(source)
 
-    if player.PlayerData.job.name ~= 'realestate' then exports.qbx_core:Notify(source, 'Not a realtor', 'error') return end
+    if player.PlayerData.job.name ~= 'realestate' then exports.qbx_core:Notify(source, locale('notify.not_realtor'), 'error') return end
 
     TriggerClientEvent('qbx_properties:client:createProperty', source)
 end)
