@@ -1,13 +1,18 @@
 local config = require 'config.server'
 local sharedConfig = require 'config.shared'
 local logger = require '@qbx_core.modules.logger'
+local isReadable, coreConfig = pcall(require, '@qbx_core.config.client')
 
-RegisterNetEvent('qbx_properties:server:apartmentSelect', function(apartmentIndex)
-    local playerSource = source --[[@as number]]
-    local player = exports.qbx_core:GetPlayer(playerSource)
-    if not sharedConfig.apartmentOptions[apartmentIndex] then return end
+if isReadable and not coreConfig.characters.startingApartment then return end
 
-    local hasApartment = MySQL.single.await('SELECT * FROM properties WHERE owner = ?', {player.PlayerData.citizenid})
+local isSelecting = {} ---@type table<string, true?> citizen ids
+
+---@param playerSource integer
+---@param citizenId string
+---@param apartmentIndex integer
+---@return integer? propertyId nil if the character already has a property
+local function createApartment(playerSource, citizenId, apartmentIndex)
+    local hasApartment = MySQL.single.await('SELECT * FROM properties WHERE owner = ?', {citizenId})
     if hasApartment then return end
 
     local interior = sharedConfig.apartmentOptions[apartmentIndex].interior
@@ -45,7 +50,7 @@ RegisterNetEvent('qbx_properties:server:apartmentSelect', function(apartmentInde
     local id = MySQL.insert.await('INSERT INTO `properties` (`coords`, `property_name`, `owner`, `interior`, `interact_options`, `stash_options`) VALUES (?, ?, ?, ?, ?, ?)', {
         json.encode(sharedConfig.apartmentOptions[apartmentIndex].enter),
         string.format('%s %s', sharedConfig.apartmentOptions[apartmentIndex].label, apartmentNumber),
-        player.PlayerData.citizenid,
+        citizenId,
         interior,
         json.encode(interactData),
         json.encode(stashData),
@@ -54,14 +59,32 @@ RegisterNetEvent('qbx_properties:server:apartmentSelect', function(apartmentInde
     logger.log({
         source = playerSource,
         event = 'qbx_properties:server:apartmentSelect',
-        message = locale('logs.apartment_selected', player.PlayerData.citizenid, sharedConfig.apartmentOptions[apartmentIndex].label, apartmentNumber),
+        message = locale('logs.apartment_selected', citizenId, sharedConfig.apartmentOptions[apartmentIndex].label, apartmentNumber),
         webhook = config.discordWebhook
     })
+
+    return id
+end
+
+RegisterNetEvent('qbx_properties:server:apartmentSelect', function(apartmentIndex)
+    local playerSource = source --[[@as number]]
+    local player = exports.qbx_core:GetPlayer(playerSource)
+    if not player or not sharedConfig.apartmentOptions[apartmentIndex] then return end
+
+    local citizenId = player.PlayerData.citizenid
+    if isSelecting[citizenId] then return end
+
+    isSelecting[citizenId] = true
+    local success, id = pcall(createApartment, playerSource, citizenId, apartmentIndex)
+    isSelecting[citizenId] = nil
+    if not success then error(id, 0) end
+    if not id then return end
 
     TriggerClientEvent('qbx_properties:client:addProperty', -1, sharedConfig.apartmentOptions[apartmentIndex].enter)
     TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
     EnterProperty(playerSource, id, true)
 
+    local interior = sharedConfig.apartmentOptions[apartmentIndex].interior
     local spawnCoord = sharedConfig.interiors[interior].firstspawn
     if spawnCoord then
         if type(interior) == 'number' then
@@ -76,13 +99,14 @@ RegisterNetEvent('qbx_properties:server:apartmentSelect', function(apartmentInde
     TriggerClientEvent('qb-clothes:client:CreateFirstCharacter', playerSource)
 end)
 
-local startingApartment = require '@qbx_core.config.client'.characters.startingApartment
-
-if not startingApartment then return end
+-- The config may call natives that only exist on the client, new characters can still choose an apartment then
+if not isReadable then error(coreConfig, 0) end
 
 RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
     local playerSource = source --[[@as number]]
     local player = exports.qbx_core:GetPlayer(playerSource)
+    if not player then return end
+
     local hasApartment = MySQL.single.await('SELECT * FROM properties WHERE owner = ?', {player.PlayerData.citizenid})
     if not hasApartment then
         TriggerClientEvent('apartments:client:setupSpawnUI', playerSource)
