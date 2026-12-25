@@ -9,7 +9,7 @@
         "property_taken": "Dit vastgoed is niet meer beschikbaar.",
         "rent_paid": "Je hebt $%s huur betaald voor %s. De volgende huur wordt over %s uur afgeschreven.",
         "invalid_price": "De prijs of het huurinterval is ongeldig.",
-        "not_enough_rent": "Niet genoeg geld om de huur van %s te betalen",
+        "not_enough_rent": "Je kon de huur van %s niet betalen, dus je huurcontract is beëindigd.",
         "cannot_afford_rent": "Niet genoeg geld om het vastgoed te huren.",
         "rent_started": "Je huurt nu %s",
         "rent_stopped": "Je hebt je huurcontract voor %s beëindigd",

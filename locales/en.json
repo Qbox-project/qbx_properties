@@ -9,7 +9,7 @@
         "property_taken": "This property is no longer available.",
         "rent_paid": "You paid $%s rent for %s. The next rent is due in %s hour(s).",
         "invalid_price": "The price or the rent interval is not valid.",
-        "not_enough_rent": "Not enough money to pay rent for %s",
+        "not_enough_rent": "You couldn't pay the rent for %s, so your rental has ended.",
         "cannot_afford_rent": "Not enough money to rent property.",
         "rent_started": "Successfully started renting %s",
         "rent_stopped": "You stopped your rental contract for %s",

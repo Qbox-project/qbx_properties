@@ -9,7 +9,7 @@
         "property_taken": "Ta nieruchomość nie jest już dostępna.",
         "rent_paid": "Zapłacono $%s czynszu za %s. Następny czynsz zostanie pobrany za %s godz.",
         "invalid_price": "Cena lub interwał wynajmu jest nieprawidłowy.",
-        "not_enough_rent": "Za mało pieniędzy, aby zapłacić czynsz za %s",
+        "not_enough_rent": "Zabrakło pieniędzy na czynsz za %s, więc umowa najmu została zakończona.",
         "cannot_afford_rent": "Za mało pieniędzy, aby wynająć nieruchomość.",
         "rent_started": "Wynajmujesz teraz %s",
         "rent_stopped": "Umowa najmu %s została zakończona",
