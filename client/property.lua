@@ -299,12 +299,16 @@ end)
 RegisterNetEvent('qbx_properties:client:loadDecorations', function(decorations)
     for i = 1, #decorations do
         local decoration = decorations[i]
-        lib.requestModel(decoration.model, 5000)
-        DecorationObjects[decoration.id] = CreateObjectNoOffset(decoration.model, decoration.coords.x, decoration.coords.y, decoration.coords.z, false, false, false)
-        SetEntityCollision(DecorationObjects[decoration.id], true, true)
-        FreezeEntityPosition(DecorationObjects[decoration.id], true)
-        SetEntityRotation(DecorationObjects[decoration.id], decoration.rotation.x, decoration.rotation.y, decoration.rotation.z, 2, false)
-        SetModelAsNoLongerNeeded(decoration.model)
+        local success, message = pcall(lib.requestModel, decoration.model, 5000)
+        if success then
+            DecorationObjects[decoration.id] = CreateObjectNoOffset(decoration.model, decoration.coords.x, decoration.coords.y, decoration.coords.z, false, false, false)
+            SetEntityCollision(DecorationObjects[decoration.id], true, true)
+            FreezeEntityPosition(DecorationObjects[decoration.id], true)
+            SetEntityRotation(DecorationObjects[decoration.id], decoration.rotation.x, decoration.rotation.y, decoration.rotation.z, 2, false)
+            SetModelAsNoLongerNeeded(decoration.model)
+        else
+            lib.print.warn(message)
+        end
     end
 end)
 
