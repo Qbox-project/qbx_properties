@@ -4,6 +4,7 @@ local logger = require '@qbx_core.modules.logger'
 
 local enteredProperty = {}
 local insideProperty = {}
+local doors = {} ---@type table<integer, vector3?> where players come out again, even if the property is deleted meanwhile
 local visits = {} ---@type table<integer, { coords: vector3, isFar?: boolean }?> where players were put on entering, isFar stays nil until they arrive
 local citizenid = {}
 local ring = {}
@@ -185,6 +186,7 @@ function EnterProperty(playerSource, id, isSpawn)
     end
 
     enteredProperty[playerSource] = id
+    doors[playerSource] = propertyCoords
     visits[playerSource] = entrance and { coords = entrance }
     insideProperty[id] = insideProperty[id] or {}
     insideProperty[id][#insideProperty[id] + 1] = playerSource
@@ -211,18 +213,12 @@ function exitProperty(playerSource, isLogout, isOutside)
     local propertyId = enteredProperty[playerSource]
     if not propertyId then return end
 
-    local enterCoords
-    if not isLogout and not isOutside then
-        enterCoords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId}).coords)
-        if enteredProperty[playerSource] ~= propertyId then return end
-    end
-
-    -- Sent after the query, others who leave meanwhile would hide players from this one again
     TriggerClientEvent('qbx_properties:client:unloadProperty', playerSource)
     TriggerClientEvent('qbx_properties:client:revealPlayers', playerSource)
 
-    if enterCoords then
-        SetEntityCoords(GetPlayerPed(playerSource), enterCoords.x, enterCoords.y, enterCoords.z, false, false, false, false)
+    if not isLogout and not isOutside then
+        local door = doors[playerSource]
+        SetEntityCoords(GetPlayerPed(playerSource), door.x, door.y, door.z, false, false, false, false)
     end
 
     for i = 1, #insideProperty[enteredProperty[playerSource]] do
@@ -308,22 +304,21 @@ CreateThread(function()
     end
 end)
 
----@param propertyId integer
+---@param door vector3
 ---@param citizenId string
-local function saveEntrance(propertyId, citizenId)
-    local coords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId}).coords)
-    MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(coords.x, coords.y, coords.z, 0.0)), citizenId })
+local function saveDoor(door, citizenId)
+    MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(door.x, door.y, door.z, 0.0)), citizenId })
 end
 
 ---@param playerSource integer
 local function exitByLogout(playerSource)
-    local propertyId, citizenId = enteredProperty[playerSource], citizenid[playerSource]
-    if not propertyId then return end
+    local door, citizenId = doors[playerSource], citizenid[playerSource]
+    if not enteredProperty[playerSource] then return end
 
     exitProperty(playerSource, true)
     Wait(500) -- Until then the core saves the position inside
     exports.qbx_core:GetOfflinePlayer(citizenId) -- Newer versions of the core only answer once their last save is written
-    saveEntrance(propertyId, citizenId)
+    saveDoor(door, citizenId)
 end
 
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(source)
@@ -685,8 +680,8 @@ end)
 
 AddEventHandler('playerDropped', function ()
     local playerSource = source --[[@as number]]
-    local propertyId, citizenId = enteredProperty[playerSource], citizenid[playerSource]
-    spawnedAt[playerSource], enteredProperty[playerSource], visits[playerSource], citizenid[playerSource], insideBefore[playerSource] = nil, nil, nil, nil, nil
+    local propertyId, door, citizenId = enteredProperty[playerSource], doors[playerSource], citizenid[playerSource]
+    spawnedAt[playerSource], enteredProperty[playerSource], doors[playerSource], visits[playerSource], citizenid[playerSource], insideBefore[playerSource] = nil, nil, nil, nil, nil, nil
 
     if not propertyId then return end
 
@@ -698,7 +693,7 @@ AddEventHandler('playerDropped', function ()
     end
 
     Wait(50)
-    saveEntrance(propertyId, citizenId)
+    saveDoor(door, citizenId)
 end)
 
 local function getGarageName(propertyName)
