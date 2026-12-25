@@ -42,7 +42,7 @@ return {
     },
 
     interiors = {
-        [`furnitured_midapart`] = {
+        [`furnitured_midapart`] = { -- Shell from qb-interior, only offered when a resource streams its model
 			firstspawn = vec3(1.46, -10.33, 0.0),
             exit = vec3(1.46, -10.33, 0.0),
             clothing = vec3(6.03, 9.3, 0.0),
