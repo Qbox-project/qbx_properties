@@ -171,10 +171,12 @@ function EnterProperty(playerSource, id, isSpawn)
     for i = 1, #interactData do
         local coords = isInteriorShell and CalculateOffsetCoords(propertyCoords, interactData[i].coords) or interactData[i].coords
         if interactData[i].type == 'exit' then coords = getExit(property, coords, decorations) end
-        interactions[#interactions + 1] = {
-            type = interactData[i].type,
-            coords = vec3(coords.x, coords.y, coords.z)
-        }
+        if interactData[i].type ~= 'logout' or player.PlayerData.citizenid == property.owner then
+            interactions[#interactions + 1] = {
+                type = interactData[i].type,
+                coords = vec3(coords.x, coords.y, coords.z)
+            }
+        end
         if interactData[i].type == 'exit' then
             entrance = vec3(coords.x, coords.y, coords.z)
             SetEntityCoords(GetPlayerPed(playerSource), coords.x, coords.y, coords.z, false, false, false, false)
@@ -631,7 +633,10 @@ RegisterNetEvent('qbx_properties:server:logoutProperty', function()
 
     local result = MySQL.single.await('SELECT owner, coords FROM properties WHERE id = ?', {propertyId})
     local player = exports.qbx_core:GetPlayer(playerSource)
-    if player.PlayerData.citizenid ~= result.owner then return end
+    if player.PlayerData.citizenid ~= result.owner then
+        exports.qbx_core:Notify(playerSource, locale('notify.no_access'), 'error')
+        return
+    end
 
     TriggerClientEvent('qbx_properties:client:unloadProperty', playerSource)
     TriggerClientEvent('qbx_properties:client:revealPlayers', playerSource)
