@@ -497,19 +497,25 @@ AddEventHandler('playerDropped', function ()
     MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(coords.x, coords.y, coords.z, 0.0)), citizenid[playerSource] })
 end)
 
-local function canAccess(source, owner, keyholders)
-    local player = exports.qbx_core:GetPlayer(source)
-    if player.PlayerData.citizenid == owner then return true end
-    for i = 1, #keyholders do
-        if player.PlayerData.citizenid == keyholders[i] then return true end
-    end
-    return false
+local function getGarageName(propertyName)
+    return 'property_' .. string.gsub(string.lower(propertyName), ' ', '_')
 end
 
-local function registerGarage(name, owner, keyholders, garage)
-    local garageName = 'property_' .. string.gsub(string.lower(name), ' ', '_')
+---@param garageName string
+---@param citizenId? string
+---@return boolean
+local function hasParkedVehicle(garageName, citizenId)
+    if GetResourceState('qbx_vehicles') ~= 'started' then return false end
+
+    return exports.qbx_vehicles:GetPlayerVehicles({garage = garageName, citizenid = citizenId, states = 1})[1] ~= nil
+end
+
+---@param property { id: integer, property_name: string, garage: string }
+local function registerGarage(property)
+    local garageName = getGarageName(property.property_name)
+    local garage = json.decode(property.garage)
     exports.qbx_garages:RegisterGarage(garageName, {
-        label = name,
+        label = property.property_name,
         vehicleType = 'car',
         accessPoints = {
             {
@@ -517,17 +523,26 @@ local function registerGarage(name, owner, keyholders, garage)
             }
         },
         canAccess = function(source)
-            return canAccess(source, owner, keyholders)
+            local player = exports.qbx_core:GetPlayer(source)
+            if not player then return false end
+
+            local citizenId = player.PlayerData.citizenid
+            if hasAccess(citizenId, property.id) then return true end
+
+            -- Vehicles left behind at the end of a rental can still be taken out, but no others put in
+            return GetVehiclePedIsIn(GetPlayerPed(source), false) == 0 and hasParkedVehicle(garageName, citizenId)
         end
     })
 end
 
 local function registerGarages()
-    local properties = MySQL.query.await('SELECT property_name, owner, keyholders, garage FROM properties WHERE owner IS NOT NULL AND garage IS NOT NULL')
+    local properties = MySQL.query.await('SELECT id, property_name, owner, garage FROM properties WHERE garage IS NOT NULL')
     if not properties then return end
     for i = 1, #properties do
         local property = properties[i]
-        registerGarage(property.property_name, property.owner, json.decode(property.keyholders), json.decode(property.garage))
+        if property.owner or hasParkedVehicle(getGarageName(property.property_name)) then
+            registerGarage(property)
+        end
     end
 end
 
@@ -632,7 +647,7 @@ RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
     end
 
     if property.garage then
-        registerGarage(property.property_name, player.PlayerData.citizenid, {}, json.decode(property.garage))
+        registerGarage(property)
     end
 
     exports.qbx_core:Notify(playerSource, string.format('Successfully started renting %s', property.property_name), 'success')
@@ -675,7 +690,7 @@ RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)
     exports.qbx_core:Save(playerSource)
 
     if property.garage then
-        registerGarage(property.property_name, citizenId, {}, json.decode(property.garage))
+        registerGarage(property)
     end
 
     TriggerClientEvent('qbx_properties:client:refreshOwnedProperties', playerSource)
