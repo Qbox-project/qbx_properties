@@ -277,11 +277,33 @@ local function hasAccess(citizenId, propertyId)
     return property ~= nil and isResident(citizenId, property)
 end
 
+---@param playerSource integer
+---@param player table
+---@param propertyId integer
+local function refuseEntry(playerSource, player, propertyId)
+    if enteredProperty[playerSource] then return end
+
+    TriggerClientEvent('qbx_properties:client:unloadProperty', playerSource)
+    exports.qbx_core:Notify(playerSource, locale('notify.no_access'), 'error')
+
+    -- Players who logged off inside would stay where the spawn selection keeps them
+    if player.PlayerData.metadata.currentPropertyId ~= propertyId then return end
+    local property = MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId})
+    if not property then return end
+
+    local coords = json.decode(property.coords)
+    SetEntityCoords(GetPlayerPed(playerSource), coords.x, coords.y, coords.z, false, false, false, false)
+    player.Functions.SetMetaData('currentPropertyId', nil)
+end
+
 RegisterNetEvent('qbx_properties:server:enterProperty', function(data)
     local playerSource = source --[[@as number]]
     local player = exports.qbx_core:GetPlayer(playerSource)
     local propertyId = data.id
-    if not hasAccess(player.PlayerData.citizenid, propertyId) then return end
+    if not hasAccess(player.PlayerData.citizenid, propertyId) then
+        refuseEntry(playerSource, player, propertyId)
+        return
+    end
 
     EnterProperty(playerSource, propertyId, data.isSpawn)
 end)
